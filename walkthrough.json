@@ -772,12 +772,12 @@
     {
       "id": "route_02_gate_to_room23",
       "order": 9,
-      "title": "右转 → 绿植卡座 → 一楼拱门走廊 → 23号房 → 花砖卫浴",
-      "duration": 49.1,
-      "summary": "从拱门前右转，经过绿植卡座，走进一楼拱门走廊，进入 23 号双床房与阳台，再到花砖卫浴",
-      "description": "从拱门前右转，经过绿植卡座，走进一楼拱门走廊，进入 23 号双床房与阳台，再到花砖卫浴",
-      "video": "assets/routes/route_02_gate_to_room23.mp4?v=6",
-      "poster": "assets/routes/route_02_gate_to_room23.jpg?v=6",
+      "title": "一楼拱门走廊 → 23号房 → 花砖卫浴",
+      "duration": 41.4,
+      "summary": "从一楼拱门走廊出发，一镜到底沿白墙拱门走廊走进 23 号双床房与阳台，再到花砖卫浴",
+      "description": "从一楼拱门走廊出发，一镜到底沿白墙拱门走廊走进 23 号双床房与阳台，再到花砖卫浴",
+      "video": "assets/routes/route_02_gate_to_room23.mp4?v=7",
+      "poster": "assets/routes/route_02_gate_to_room23.jpg?v=7",
       "startNode": "02_main_gate",
       "endNode": "12_room23"
     }
