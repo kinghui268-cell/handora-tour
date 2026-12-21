@@ -682,8 +682,19 @@
   },
   "oneTakeRoutes": [
     {
-      "id": "route_05_frontyard_bougainvillea",
+      "id": "route_09_outside_porsche_to_frontyard",
       "order": 1,
+      "title": "门外街边（白色保时捷路过）→ 走进白色正门 → 前院",
+      "duration": 16.0,
+      "summary": "从门外街边出发，白色保时捷从门前驶过，随后走进白色正门，一镜到底进入前院",
+      "description": "从门外街边出发，白色保时捷从门前驶过，随后走进白色正门，一镜到底进入前院",
+      "video": "assets/routes/route_09_outside_porsche_to_frontyard.mp4",
+      "poster": "assets/routes/route_09_outside_porsche_to_frontyard.jpg",
+      "endNode": "02_main_gate"
+    },
+    {
+      "id": "route_05_frontyard_bougainvillea",
+      "order": 2,
       "title": "前院 → 三角梅小径 → 拱门通道",
       "duration": 30.1,
       "summary": "从复古黄车前院出发，一镜到底沿三角梅小径、穿过拱门通道，走到侧院",
@@ -694,7 +705,7 @@
     },
     {
       "id": "route_06_courtyard_tour",
-      "order": 2,
+      "order": 3,
       "title": "门廊卡座 → 大庭院草坪 → 遮阳棚餐区",
       "duration": 21.0,
       "summary": "从门廊卡座出发，一镜到底走过大庭院草坪，到遮阳棚餐区",
@@ -702,16 +713,6 @@
       "video": "assets/routes/route_06_courtyard_tour.mp4",
       "poster": "assets/routes/route_06_courtyard_tour.jpg",
       "endNode": "05_courtyard_shade"
-    },
-    {
-      "id": "route_03_office_full",
-      "order": 3,
-      "title": "办公室 · 会客厅 · 荣誉展厅",
-      "duration": 23.1,
-      "summary": "推开玻璃门，一镜到底经过老挝国旗沙发与会客区、实木大办公桌和书柜，走到荣誉展墙",
-      "description": "推开玻璃门，一镜到底经过老挝国旗沙发与会客区、实木大办公桌和书柜，走到荣誉展墙",
-      "video": "assets/routes/route_03_office_full.mp4",
-      "poster": "assets/routes/route_03_office_full.jpg"
     },
     {
       "id": "route_04_glass_office_tearoom",
@@ -725,8 +726,18 @@
       "endNode": "08_tearoom"
     },
     {
-      "id": "route_08_second_floor_lounge",
+      "id": "route_03_office_full",
       "order": 5,
+      "title": "办公室 · 会客厅 · 荣誉展厅",
+      "duration": 23.1,
+      "summary": "推开玻璃门，一镜到底经过老挝国旗沙发与会客区、实木大办公桌和书柜，走到荣誉展墙",
+      "description": "推开玻璃门，一镜到底经过老挝国旗沙发与会客区、实木大办公桌和书柜，走到荣誉展墙",
+      "video": "assets/routes/route_03_office_full.mp4",
+      "poster": "assets/routes/route_03_office_full.jpg"
+    },
+    {
+      "id": "route_08_second_floor_lounge",
+      "order": 6,
       "title": "二楼室内客厅 → 房间门口 → 下木楼梯",
       "duration": 12.1,
       "summary": "从二楼室内客厅与书架休息角出发，一镜到底扫过二楼房间门口，再走下木楼梯",
@@ -736,31 +747,31 @@
     },
     {
       "id": "route_01_gate_to_king_room",
-      "order": 6,
-      "title": "大门 → 前院 → 二楼大床房 → 花砖卫浴",
+      "order": 7,
+      "title": "前院 → 二楼大床房 → 花砖卫浴",
       "duration": 72.2,
-      "summary": "从大门外出发，一镜到底穿过前院、走上木楼梯，进入二楼大床房，最后到花砖卫浴",
-      "description": "从大门外出发，一镜到底穿过前院、走上木楼梯，进入二楼大床房，最后到花砖卫浴",
+      "summary": "从院内前院出发，一镜到底穿过前院、走上木楼梯，进入二楼大床房，最后到花砖卫浴",
+      "description": "从院内前院出发，一镜到底穿过前院、走上木楼梯，进入二楼大床房，最后到花砖卫浴",
       "video": "assets/routes/route_01_gate_to_king_room.mp4",
       "poster": "assets/routes/route_01_gate_to_king_room.jpg",
-      "startNode": "01_gate_sign",
+      "startNode": "02_main_gate",
       "endNode": "11_king_room"
     },
     {
       "id": "route_02_gate_to_room23",
-      "order": 7,
-      "title": "大门 → 一楼拱门走廊 → 23号房 → 花砖卫浴",
+      "order": 8,
+      "title": "前院 → 一楼拱门走廊 → 23号房 → 花砖卫浴",
       "duration": 63.0,
-      "summary": "从大门外出发，一镜到底沿一楼白墙拱门走廊走进 23 号双床房与阳台，再到花砖卫浴",
-      "description": "从大门外出发，一镜到底沿一楼白墙拱门走廊走进 23 号双床房与阳台，再到花砖卫浴",
+      "summary": "从院内前院出发，一镜到底沿一楼白墙拱门走廊走进 23 号双床房与阳台，再到花砖卫浴",
+      "description": "从院内前院出发，一镜到底沿一楼白墙拱门走廊走进 23 号双床房与阳台，再到花砖卫浴",
       "video": "assets/routes/route_02_gate_to_room23.mp4",
       "poster": "assets/routes/route_02_gate_to_room23.jpg",
-      "startNode": "01_gate_sign",
+      "startNode": "02_main_gate",
       "endNode": "12_room23"
     },
     {
       "id": "route_07_porch_to_gate",
-      "order": 8,
+      "order": 9,
       "title": "大庭院门廊 → 卡座 → 社区正门",
       "duration": 22.5,
       "summary": "从大庭院门廊出发，一镜到底经过卡座，走回社区正门铁门",
