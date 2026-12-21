@@ -371,7 +371,7 @@ button:active, a:active, [role="button"]:active, .tab-item:active{transform:scal
 </style>
 </head>
 <body>
-<audio id="bgmAudio" src="assets/audio/handora_ambient.mp3?v=2" loop preload="auto" playsinline></audio>
+<audio id="bgmAudio" src="assets/audio/handora_ambient.mp3?v=3" loop preload="auto" playsinline></audio>
 <div id="stage">
   <div id="bgA"></div><div id="bgB"></div>
   <div class="layer" id="layerA"><img alt="" draggable="false"><div class="spots"></div></div>
@@ -2244,7 +2244,7 @@ function syncWakeLock(){ try{ if(wakeLockWanted()) acquireWakeLock(); else relea
 
     /* ---------- 背景音乐 ---------- */
     var audio = $id('bgmAudio');
-    if(!audio){ audio = document.createElement('audio'); audio.id = 'bgmAudio'; audio.src = 'assets/audio/handora_ambient.mp3?v=2'; audio.loop = true; audio.setAttribute('playsinline', ''); document.body.appendChild(audio); }
+    if(!audio){ audio = document.createElement('audio'); audio.id = 'bgmAudio'; audio.src = 'assets/audio/handora_ambient.mp3?v=3'; audio.loop = true; audio.setAttribute('playsinline', ''); document.body.appendChild(audio); }
     audio.loop = true; audio.setAttribute('playsinline', ''); audio.setAttribute('webkit-playsinline', '');
     var TARGET = 0.32;
     var muted = lsGet('handora_bgm_muted') === '1';
