@@ -760,12 +760,12 @@
     {
       "id": "route_01_gate_to_king_room",
       "order": 8,
-      "title": "室内拱门走廊 → 左转上木楼梯 → 二楼大床房 → 花砖卫浴",
-      "duration": 56.4,
-      "summary": "从室内拱门走廊出发，一镜到底往左拐上木楼梯，进入二楼大床房，最后到花砖卫浴",
-      "description": "从室内拱门走廊出发，一镜到底往左拐上木楼梯，进入二楼大床房，最后到花砖卫浴",
-      "video": "assets/routes/route_01_gate_to_king_room.mp4?v=5",
-      "poster": "assets/routes/route_01_gate_to_king_room.jpg?v=5",
+      "title": "前院 → 左转上木楼梯 → 二楼大床房 → 花砖卫浴",
+      "duration": 72.2,
+      "summary": "从院内前院出发，一镜到底穿过前院、走上木楼梯，进入二楼大床房，最后到花砖卫浴",
+      "description": "从院内前院出发，一镜到底穿过前院、走上木楼梯，进入二楼大床房，最后到花砖卫浴",
+      "video": "assets/routes/route_01_gate_to_king_room.mp4?v=6",
+      "poster": "assets/routes/route_01_gate_to_king_room.jpg?v=6",
       "startNode": "02_main_gate",
       "endNode": "11_king_room"
     },
@@ -776,8 +776,8 @@
       "duration": 49.1,
       "summary": "从拱门前右转，经过绿植卡座，走进一楼拱门走廊，进入 23 号双床房与阳台，再到花砖卫浴",
       "description": "从拱门前右转，经过绿植卡座，走进一楼拱门走廊，进入 23 号双床房与阳台，再到花砖卫浴",
-      "video": "assets/routes/route_02_gate_to_room23.mp4?v=5",
-      "poster": "assets/routes/route_02_gate_to_room23.jpg?v=5",
+      "video": "assets/routes/route_02_gate_to_room23.mp4?v=6",
+      "poster": "assets/routes/route_02_gate_to_room23.jpg?v=6",
       "startNode": "02_main_gate",
       "endNode": "12_room23"
     }
