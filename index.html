@@ -1,0 +1,2333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0f14">
+<link rel="icon" href="data:,">
+<title>汉朵拉 · 实景步进漫游</title>
+<style>
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--gold:#f2c46d;--ink:#0b0f14}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#090c10;color:#fff;
+ font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Helvetica Neue",Arial,sans-serif;
+ -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+.glassMask,.glass,#mapSheet,#mapMask,#routeEnd,.reCard{touch-action:manipulation}
+#stage{position:fixed;inset:0;overflow:hidden;background:#090c10;touch-action:none;user-select:none;-webkit-user-select:none}
+/* 背景氛围层：只作为竖屏留白的装饰底，主图本身永远不加任何滤镜 */
+#bgA,#bgB{display:none!important;position:absolute;inset:-40px;background-position:center;background-size:cover;filter:blur(28px) brightness(.38) saturate(.9);transform:scale(1.1);opacity:0;transition:opacity .6s ease;pointer-events:none}
+#bgA.on,#bgB.on{opacity:1}
+.layer{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity;opacity:0;pointer-events:none}
+.layer.show{opacity:1}
+.layer img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.layer .spots{position:absolute;inset:0;pointer-events:none}
+#videoWrap{position:absolute;inset:0;opacity:0;transition:opacity .35s ease;pointer-events:none;z-index:20;background:#090c10;display:flex;align-items:center;justify-content:center}
+#videoWrap.on{opacity:1}
+#videoWrap video,#walkVideo{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:center center;transform:none;background:transparent}
+#shadeTop{position:absolute;left:0;right:0;top:0;height:calc(120px + var(--sat));background:linear-gradient(to bottom,rgba(0,0,0,.62),rgba(0,0,0,0));pointer-events:none;z-index:30}
+#shadeBot{position:absolute;left:0;right:0;bottom:0;height:calc(170px + var(--sab));background:linear-gradient(to top,rgba(0,0,0,.66),rgba(0,0,0,0));pointer-events:none;z-index:30}
+/* 顶部 */
+#top{position:absolute;top:0;left:0;right:0;padding:calc(10px + var(--sat)) calc(12px + var(--sar)) 0 calc(12px + var(--sal));z-index:40;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#brandRow{display:flex;align-items:center;gap:8px}
+#brand{font-size:15px;font-weight:700;letter-spacing:.5px;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#brand small{font-weight:500;opacity:.8;margin-left:6px;font-size:12px}
+#crumbs{pointer-events:auto;display:flex;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 0}
+#crumbs::-webkit-scrollbar{display:none}
+.crumb{flex:none;font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(10,14,20,.55);border:1px solid rgba(255,255,255,.22);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.crumb.cur{background:var(--gold);color:#1b1408;border-color:var(--gold);text-shadow:none}
+.crumbSep{flex:none;opacity:.75;font-size:13px}
+#sceneCard{position:absolute;left:calc(14px + var(--sal));right:calc(14px + var(--sar));bottom:calc(78px + var(--sab));z-index:40;pointer-events:none;transition:opacity .4s ease}
+#sceneTitle{font-size:22px;font-weight:800;line-height:1.25;text-shadow:0 2px 6px rgba(0,0,0,.75)}
+#sceneSub{margin-top:3px;font-size:13px;font-weight:500;opacity:.92;text-shadow:0 1px 4px rgba(0,0,0,.75)}
+#hint{margin-top:6px;display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.18)}
+/* 底部导航 */
+#nav{position:absolute;left:0;right:0;bottom:0;z-index:45;display:flex;gap:8px;justify-content:center;padding:8px calc(12px + var(--sar)) calc(12px + var(--sab)) calc(12px + var(--sal))}
+.navBtn{flex:1;max-width:180px;height:46px;border-radius:14px;font-size:15px;font-weight:700;background:rgba(12,16,22,.72);border:1px solid rgba(255,255,255,.25);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.navBtn:active{transform:scale(.97)}
+.navBtn[disabled]{opacity:.38}
+/* 开场按钮 */
+#enterWrap{position:absolute;left:0;right:0;bottom:calc(34px + var(--sab));z-index:50;display:flex;flex-direction:column;align-items:center;gap:10px;transition:opacity .35s ease}
+#enterWrap.hide{opacity:0;pointer-events:none}
+#enterBtn{min-width:230px;height:58px;padding:0 30px;border-radius:999px;font-size:20px;font-weight:800;letter-spacing:1px;color:#1b1408;background:linear-gradient(180deg,#ffd98a,#e9b14f);box-shadow:0 8px 26px rgba(0,0,0,.5),0 0 0 6px rgba(242,196,109,.22);animation:enterPulse 2.2s ease-in-out infinite}
+#enterTip{font-size:13px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+@keyframes enterPulse{0%,100%{box-shadow:0 8px 26px rgba(0,0,0,.5),0 0 0 6px rgba(242,196,109,.22)}50%{box-shadow:0 8px 26px rgba(0,0,0,.5),0 0 0 14px rgba(242,196,109,.06)}}
+/* 方向箭头热点：尺寸固定（屏幕像素），位置绑定图片坐标 */
+.spot{position:absolute;left:0;top:0;width:0;height:0;pointer-events:auto;z-index:2}
+.spotInner{position:absolute;left:0;top:0;transform:translate(-50%,-29px);display:flex;flex-direction:column;align-items:center;gap:6px}
+.spot.below .spotInner{flex-direction:column-reverse;transform:translate(-50%,calc(-100% + 29px))}
+.arrowPad{position:relative;width:58px;height:58px;display:flex;align-items:center;justify-content:center}
+.arrowPad::before{content:"";position:absolute;left:50%;top:50%;width:58px;height:26px;margin:-13px 0 0 -29px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:radial-gradient(ellipse at center,rgba(242,196,109,.55),rgba(242,196,109,.05) 70%);transform:perspective(120px) rotateX(58deg);animation:breathe 2.2s ease-in-out infinite}
+.arrowPad::after{content:"";position:absolute;left:50%;top:50%;width:84px;height:40px;margin:-20px 0 0 -42px;border-radius:50%;border:2px solid rgba(242,196,109,.7);transform:perspective(120px) rotateX(58deg);animation:ripple 2.2s ease-out infinite}
+.chev{position:relative;width:34px;height:34px;margin-top:-16px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.65));animation:bob 1.6s ease-in-out infinite}
+.chev svg{display:block;width:100%;height:100%}
+.spot.back .arrowPad::before{background:radial-gradient(ellipse at center,rgba(255,255,255,.35),rgba(255,255,255,.04) 70%)}
+.spotLabel{max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:700;line-height:1.2;padding:7px 12px;border-radius:999px;color:#fff;background:rgba(8,11,16,.78);border:1.5px solid rgba(242,196,109,.9);box-shadow:0 3px 10px rgba(0,0,0,.45);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.spot.back .spotLabel{border-color:rgba(255,255,255,.6);font-weight:600}
+.spot:active .spotLabel{background:var(--gold);color:#1b1408}
+@keyframes breathe{0%,100%{opacity:.95;transform:perspective(120px) rotateX(58deg) scale(1)}50%{opacity:.6;transform:perspective(120px) rotateX(58deg) scale(1.12)}}
+@keyframes ripple{0%{opacity:.8;transform:perspective(120px) rotateX(58deg) scale(.7)}100%{opacity:0;transform:perspective(120px) rotateX(58deg) scale(1.35)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+/* 视频跳过 */
+#skipBtn{position:absolute;top:calc(14px + var(--sat));right:calc(14px + var(--sar));z-index:60;height:40px;padding:0 16px;border-radius:999px;font-size:15px;font-weight:700;background:rgba(8,11,16,.72);border:1px solid rgba(255,255,255,.4);display:none}
+#skipBtn.on{display:block}
+#walkTip{position:absolute;left:50%;bottom:calc(40px + var(--sab));transform:translateX(-50%);z-index:60;font-size:14px;font-weight:700;padding:7px 14px;border-radius:999px;background:rgba(8,11,16,.6);display:none;white-space:nowrap}
+#walkTip.on{display:block}
+/* 路线地图 */
+#mapMask{position:absolute;inset:0;z-index:70;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s ease}
+#mapMask.on{opacity:1;pointer-events:auto}
+#mapSheet{position:absolute;left:0;right:0;bottom:0;z-index:71;max-height:82%;display:flex;flex-direction:column;background:rgba(14,18,26,.92);border-radius:20px 20px 0 0;border-top:1px solid rgba(255,255,255,.12);transform:translateY(105%);opacity:0;will-change:transform,opacity;transition:transform .26s cubic-bezier(.22,1,.36,1),opacity .26s cubic-bezier(.22,1,.36,1);padding-bottom:var(--sab)}
+#mapSheet.on{transform:translateY(0);opacity:1}
+#mapHead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
+#mapHead h2{margin:0;font-size:18px;font-weight:800}
+#mapClose{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);font-size:20px;line-height:36px}
+#mapBody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px 18px}
+.mapItem{display:flex;gap:12px;position:relative;padding:6px 0}
+.mapItem .dot{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:#232b36;border:2px solid rgba(255,255,255,.25);z-index:1}
+.mapItem.cur .dot{background:var(--gold);color:#1b1408;border-color:#fff}
+.mapItem:not(:last-child)::before{content:"";position:absolute;left:14px;top:36px;bottom:-6px;width:2px;background:rgba(255,255,255,.16)}
+.mapCard{flex:1;text-align:left;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.mapItem.cur .mapCard{border-color:var(--gold);background:rgba(242,196,109,.12)}
+.mapCard .t{font-size:16px;font-weight:700}
+.mapCard .l{margin-top:3px;font-size:12.5px;opacity:.78;line-height:1.45}
+.mapHere{display:inline-block;margin-left:6px;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--gold);color:#1b1408;vertical-align:middle}
+#loading,#errBox{position:absolute;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:16px;font-weight:600;background:var(--ink)}
+#errBox{display:none;flex-direction:column;gap:8px}
+.hidden{display:none!important}
+
+/* ===== 全屏沉浸 / 一键横屏 / 视频控制 ===== */
+#stage{width:100vw;height:100vh;height:100dvh;right:auto;bottom:auto}
+#stage.rot90{width:100vh;width:100dvh;height:100vw;top:0;left:100vw;transform-origin:0 0;transform:rotate(90deg)}
+#tools{position:absolute;top:calc(8px + var(--sat));right:calc(10px + var(--sar));z-index:46;display:flex;gap:6px;transition:opacity .25s ease}
+.toolBtn{height:34px;min-width:34px;padding:0 11px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(8,11,16,.66);border:1px solid rgba(255,255,255,.32);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.toolBtn.on{background:var(--gold);color:#1b1408;border-color:var(--gold)}
+#exitImmBtn{position:absolute;top:calc(8px + var(--sat));right:calc(10px + var(--sar));z-index:47;display:none}
+body.immersive #exitImmBtn{display:flex}
+body.immersive.uiHidden #top, body.immersive.uiHidden #nav, body.immersive.uiHidden #sceneCard, body.immersive.uiHidden #tools, body.immersive.uiHidden #shadeTop, body.immersive.uiHidden #shadeBot{opacity:0;pointer-events:none}
+body.immersive #exitImmBtn{opacity:1}
+#top, #nav, #sceneCard, #shadeTop, #shadeBot{transition:opacity .25s ease}
+body.landscape #hint{display:none}
+body.landscape #sceneSub{display:none}
+body.landscape #sceneTitle{font-size:17px}
+body.landscape #sceneCard{bottom:calc(60px + var(--sab))}
+body.prestart #sceneCard{bottom:calc(150px + var(--sab))}
+#skipBtn{top:calc(50px + var(--sat));}
+.spot{width:1px;height:1px}
+/* 视频控制条 */
+#videoWrap{pointer-events:none}
+#videoWrap.on{pointer-events:auto}
+#vctl{position:absolute;left:calc(12px + var(--sal));right:calc(12px + var(--sar));bottom:calc(16px + var(--sab));z-index:61;display:none;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:rgba(8,11,16,.9);border:1px solid rgba(255,255,255,.18)}
+#vctl.on{display:flex}
+#vPlay{flex:none;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.14);font-size:17px;line-height:40px;text-align:center}
+#vProg{position:relative;flex:1;height:32px;display:flex;align-items:center;touch-action:none}
+#vTrack{position:relative;width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.28)}
+#vFill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:var(--gold)}
+#vKnob{position:absolute;top:50%;left:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+#vTime{flex:none;font-size:12px;font-weight:600;min-width:70px;text-align:right;font-variant-numeric:tabular-nums}
+#vSkip{flex:none;height:36px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:700;background:rgba(255,255,255,.14)}
+#scrubHint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:62;display:none;font-size:20px;font-weight:800;padding:10px 18px;border-radius:14px;background:rgba(8,11,16,.72);font-variant-numeric:tabular-nums}
+#scrubHint.on{display:block}
+#walkTip{bottom:calc(84px + var(--sab))}
+body.videoPlaying #nav, body.videoPlaying #sceneCard{opacity:0!important;pointer-events:none!important}
+@media (orientation:landscape){
+ #sceneCard{bottom:calc(66px + var(--sab))}
+ #sceneTitle{font-size:19px}
+ .navBtn{height:40px;font-size:14px}
+ #enterWrap{bottom:calc(18px + var(--sab))}
+ #enterBtn{height:50px;font-size:18px}
+}
+
+/* ===== 模式切换 / 一镜到底路线 / 生活气息玻璃抽屉 ===== */
+#modeBar{position:absolute;left:50%;transform:translateX(-50%);top:calc(50px + var(--sat));z-index:44;display:flex;gap:0;padding:3px;border-radius:999px;background:rgba(8,11,16,.66);border:1px solid rgba(255,255,255,.22)}
+.modeBtn{height:30px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap;opacity:.85}
+.modeBtn.on{background:var(--gold);color:#1b1408;opacity:1}
+#lifeBar{position:absolute;left:0;right:0;bottom:calc(64px + var(--sab));z-index:44;display:flex;gap:8px;justify-content:center;padding:0 12px}
+.lifeBtn{height:34px;padding:0 14px;border-radius:999px;font-size:13.5px;font-weight:700;background:rgba(8,11,16,.62);border:1px solid rgba(242,196,109,.65);color:#ffe6b0;white-space:nowrap}
+.lifeBtn:active{background:var(--gold);color:#1b1408}
+body.videoPlaying #lifeBar{bottom:calc(126px + var(--sab));z-index:63}
+body.videoPlaying #modeBar{top:calc(48px + var(--sat));z-index:63}
+body.immersive.uiHidden #lifeBar, body.immersive.uiHidden #modeBar{opacity:0;pointer-events:none}
+#lifeBar, #modeBar{transition:opacity .25s ease}
+body.prestart #sceneCard{bottom:calc(196px + var(--sab))}
+#sceneCard{bottom:calc(118px + var(--sab))}
+.glassMask{position:absolute;inset:0;z-index:74;background:rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .3s ease}
+.glassMask.on{opacity:1;pointer-events:auto}
+.glass{position:absolute;left:0;right:0;bottom:0;z-index:75;max-height:84%;display:flex;flex-direction:column;background:rgba(14,18,26,.92);border-radius:20px 20px 0 0;border-top:1px solid rgba(255,255,255,.12);transform:translateY(105%);opacity:0;will-change:transform,opacity;transition:transform .26s cubic-bezier(.22,1,.36,1),opacity .26s cubic-bezier(.22,1,.36,1);padding-bottom:var(--sab)}
+.glass.on{transform:translateY(0);opacity:1}
+.glassHead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
+.glassHead h2{margin:0;font-size:18px;font-weight:800}
+.glassClose{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.12);font-size:20px;line-height:36px}
+.glassTabs{display:flex;gap:6px;padding:4px 16px 8px}
+.glassTabs button{flex:1;height:34px;border-radius:999px;font-size:14px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.glassTabs button.on{background:var(--gold);color:#1b1408;border-color:var(--gold)}
+.glassBody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px 18px}
+.routeItem{display:flex;gap:12px;width:100%;text-align:left;padding:8px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);margin-bottom:8px;align-items:center}
+.routeItem.cur{border-color:var(--gold);background:rgba(242,196,109,.14)}
+.routeItem img{width:96px;height:54px;object-fit:cover;border-radius:8px;flex:none;background:#090c10}
+.routeItem .rt{font-size:15.5px;font-weight:700}
+.routeItem .rd{font-size:12.5px;opacity:.8;margin-top:2px;line-height:1.4}
+.routeItem .rn{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;background:#232b36}
+#vRouteTag{position:absolute;left:calc(12px + var(--sal));top:calc(12px + var(--sat));z-index:61;display:none;max-width:62%;font-size:13.5px;font-weight:700;padding:7px 12px;border-radius:999px;background:rgba(8,11,16,.72);border:1px solid rgba(255,255,255,.22);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vRouteTag.on{display:block}
+#routeEnd{position:absolute;inset:0;z-index:66;display:none;align-items:flex-end;justify-content:center;padding:0 16px calc(28px + var(--sab));background:linear-gradient(to top,rgba(9,12,16,.85),rgba(9,12,16,0) 60%);pointer-events:none}
+#routeEnd.on{display:flex}
+.reCard{pointer-events:auto;width:100%;max-width:460px;padding:14px;border-radius:18px;background:rgba(14,18,26,.92);border:1px solid rgba(255,255,255,.16)}
+.reTitle{font-size:17px;font-weight:800;margin-bottom:10px}
+.reBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.reBtn{height:42px;border-radius:12px;font-size:15px;font-weight:700;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+.reBtn.primary{background:linear-gradient(180deg,#ffd98a,#e9b14f);color:#1b1408;border-color:transparent}
+.reCount{margin-top:8px;font-size:12.5px;opacity:.75;text-align:center}
+.lifeCard{border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);padding:10px 12px;margin-bottom:10px}
+.lifeCard.hl{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,196,109,.35)}
+.lifeCard .lt{font-size:16px;font-weight:800}
+.lifeCard .lc{font-size:14px;line-height:1.55;opacity:.92;margin-top:4px;white-space:pre-line}
+.lifeCard img{display:block;width:100%;border-radius:10px;margin-top:8px;background:#090c10}
+.lifeTag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(242,196,109,.2);color:#ffe6b0;margin:0 6px 4px 0}
+.lifeGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.lifeGrid button{position:relative;border-radius:12px;overflow:hidden;background:#090c10;aspect-ratio:4/3}
+.lifeGrid img{width:100%;height:100%;object-fit:cover;display:block}
+.lifeGrid span{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 6px;font-size:12.5px;font-weight:700;text-align:left;background:linear-gradient(to top,rgba(0,0,0,.75),rgba(0,0,0,0))}
+.priceRow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14.5px}
+.priceRow b{color:#ffe6b0;white-space:nowrap}
+.lifeNote{font-size:12.5px;opacity:.72;line-height:1.5;margin-top:6px}
+#imgViewer{position:absolute;inset:0;z-index:90;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(5,7,10,.94);padding:calc(50px + var(--sat)) 12px calc(20px + var(--sab))}
+#imgViewer.on{display:flex}
+#imgViewer img{max-width:100%;max-height:82%;object-fit:contain;border-radius:10px}
+#imgViewerCap{margin-top:10px;font-size:14.5px;font-weight:600;text-align:center}
+#imgViewerClose{position:absolute;top:calc(10px + var(--sat));right:calc(12px + var(--sar));width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);font-size:20px}
+.chip{position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:auto;z-index:3}
+.chip span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;font-size:13px;font-weight:700;padding:6px 11px;border-radius:999px;background:rgba(8,11,16,.74);border:1.5px solid rgba(255,255,255,.7);box-shadow:0 3px 10px rgba(0,0,0,.45)}
+.chip.price span{border-color:rgba(242,196,109,.95);color:#ffe6b0}
+.chip.merchant span{border-color:rgba(140,220,180,.9);color:#c9f5df}
+
+#tourBar{position:absolute;left:0;right:0;bottom:0;z-index:45;display:flex;gap:8px;justify-content:center;padding:6px calc(12px + var(--sar)) calc(10px + var(--sab)) calc(12px + var(--sal));transition:opacity .25s ease}
+.tbBtn{flex:1;max-width:120px;height:48px;border-radius:14px;font-size:17px;font-weight:800;background:rgba(14,18,26,.86);border:1px solid rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;touch-action:manipulation}
+.tbBtn small{font-size:11px;font-weight:600;opacity:.85;margin-top:2px}
+.tbBtn.primary{background:linear-gradient(180deg,#ffd98a,#e9b14f);color:#1b1408;border-color:transparent}
+.tbBtn:active{transform:scale(.96)}
+.tbBtn[disabled]{opacity:.38}
+#dwellTip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(164px + var(--sab));z-index:44;display:none;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(9,12,16,.78);border:1px solid rgba(242,196,109,.5);color:#ffe6b0;white-space:nowrap}
+#dwellTip.on{display:block}
+#nav{display:none!important}
+body.videoPlaying #tourBar{opacity:1!important;pointer-events:auto!important}
+body.immersive.uiHidden #tourBar, body.immersive.uiHidden #dwellTip{opacity:0;pointer-events:none}
+#lifeBar{bottom:calc(66px + var(--sab))}
+#sceneCard{bottom:calc(112px + var(--sab))}
+#vctl{bottom:calc(68px + var(--sab))}
+#routeEnd{padding-bottom:calc(76px + var(--sab))}
+.lifeBtn{padding:0 11px}
+
+.merchantHero{position:relative;border-radius:16px;padding:14px 14px 12px;margin-bottom:12px;background:linear-gradient(135deg,rgba(242,196,109,.22),rgba(242,196,109,.06) 60%,rgba(255,255,255,.04));border:1px solid rgba(242,196,109,.65);box-shadow:0 6px 20px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12)}
+.mhTags{display:flex;gap:6px;margin-bottom:8px}
+.mhTag{font-size:11.5px;font-weight:800;letter-spacing:.5px;padding:3px 9px;border-radius:6px;background:linear-gradient(180deg,#ffd98a,#e9b14f);color:#1b1408}
+.mhTag.alt{background:rgba(255,255,255,.1);color:#ffe6b0;border:1px solid rgba(242,196,109,.7)}
+.mhText{font-size:16.5px;font-weight:800;line-height:1.5;color:#fff}
+.mhMock{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px 10px;border-radius:12px;background:rgba(9,12,16,.7);border:1px dashed rgba(242,196,109,.55)}
+.mhMockLogo{flex:none;width:58px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;color:#1b1408;background:linear-gradient(180deg,#fff1cf,#f2c46d)}
+.mhMockBody{flex:1;min-width:0}
+.mhMockTitle{font-size:14px;font-weight:800}
+.mhMockSub{font-size:11.5px;opacity:.75;margin-top:2px}
+.mhMockBtn{flex:none;white-space:nowrap;font-size:12.5px;font-weight:800;color:#ffe6b0}
+
+/* CG 验收：一镜到底播放时顶部两行、底部去重 */
+body.videoPlaying #top{display:none!important}
+body.videoPlaying #modeBar{top:calc(54px + var(--sat));left:50%;transform:translateX(-50%)}
+body.videoPlaying #vRouteTag{top:calc(8px + var(--sat));max-width:calc(100% - 168px - var(--sal) - var(--sar));height:34px;line-height:18px;box-sizing:border-box}
+body.videoPlaying #walkTip{display:none!important}
+body.videoPlaying #vPlay, body.videoPlaying #vSkip{display:none!important}
+body.videoPlaying #vctl{bottom:calc(76px + var(--sab));height:40px;padding:4px 14px;box-sizing:border-box}
+body.videoPlaying #lifeBar{bottom:calc(126px + var(--sab))}
+
+/* ===== 高端极简视觉（Apple / 精品度假社区质感） ===== */
+.lxIco{display:block;flex:none}
+body.prestart #top, body.prestart #tools, body.prestart #sceneCard, body.prestart .spots{opacity:0!important;pointer-events:none!important}
+body:not(.prestart) #sceneCard{opacity:0!important;pointer-events:none!important}
+#modeBar{display:none!important}
+/* 顶部单行 */
+#top{padding-top:calc(12px + var(--sat));padding-right:calc(176px + var(--sar))}
+#brandRow{display:none}
+#crumbs{padding:0;height:32px}
+.crumb, .crumb.cur{background:none!important;border:0!important;color:#fff!important;padding:0!important;font-size:13px;font-weight:500;letter-spacing:.3px;text-shadow:0 1px 6px rgba(0,0,0,.65)}
+.crumbSep{color:#fff;opacity:.6;text-shadow:0 1px 6px rgba(0,0,0,.65)}
+#vRouteTag{left:calc(14px + var(--sal));background:none!important;border:0!important;padding:0!important;font-size:13px!important;font-weight:500;letter-spacing:.3px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.65);height:32px!important;line-height:32px!important;max-width:calc(100% - 190px - var(--sal) - var(--sar))!important}
+body.videoPlaying #vRouteTag{top:calc(12px + var(--sat))}
+#tools{top:calc(8px + var(--sat));right:calc(6px + var(--sar));gap:0}
+#tools .toolBtn, #btnQR, #btnMode{width:40px;height:40px;min-width:0;padding:0;border:0!important;background:none!important;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
+#btnMode{color:#e5c17b}
+#tools .toolBtn:active, #btnMode:active{opacity:.6}
+#exitImmBtn{border:0;background:rgba(9,12,16,.6);font-size:12px;font-weight:500}
+/* 底部 Tab Bar（5 等分） */
+#lifeBar{position:absolute!important;left:0!important;right:0!important;bottom:0!important;z-index:64!important;display:grid!important;grid-template-columns:repeat(5,1fr);gap:0!important;padding:4px calc(4px + var(--sar)) calc(4px + var(--sab)) calc(4px + var(--sal))!important;height:calc(56px + var(--sab));box-sizing:border-box;background:rgba(9,12,16,.82);border-top:1px solid rgba(255,255,255,.08);justify-content:stretch}
+#lifeBar.hidden{display:none!important}
+.lifeBtn{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:48px;padding:0!important;border:0!important;background:none!important;border-radius:0!important;color:rgba(255,255,255,.78);font-size:10.5px!important;font-weight:500;letter-spacing:.5px;touch-action:manipulation}
+.lifeBtn.on{color:#e5c17b}
+/* 播控 */
+#tourBar{bottom:calc(56px + var(--sab))!important;height:46px;box-sizing:border-box;padding:2px 0 4px!important;gap:26px!important;align-items:center;background:none;z-index:63!important}
+.tbBtn{flex:none!important;width:40px;max-width:none!important;height:40px!important;border:0!important;background:none!important;border-radius:50%!important;color:#fff;display:flex!important;align-items:center;justify-content:center;filter:drop-shadow(0 1px 4px rgba(0,0,0,.55))}
+.tbBtn small{display:none}
+.tbBtn.primary{border:1px solid rgba(229,193,123,.75)!important;color:#e5c17b;background:rgba(229,193,123,.08)!important}
+body.videoPlaying #tourBar{bottom:calc(56px + var(--sab))!important}
+#vctl{left:calc(18px + var(--sal))!important;right:calc(18px + var(--sar))!important;bottom:calc(102px + var(--sab))!important;height:26px!important;padding:0!important;gap:12px!important;background:none!important;border:0!important;border-radius:0!important;z-index:63!important}
+body.videoPlaying #vctl{bottom:calc(102px + var(--sab))!important;height:26px!important;padding:0!important}
+#vProg{height:26px}
+#vTrack{height:2px!important;border-radius:1px;background:rgba(255,255,255,.28)}
+#vFill{background:#e5c17b!important;border-radius:1px}
+#vKnob{width:10px!important;height:10px!important;margin:-5px 0 0 -5px!important;background:#e5c17b!important;box-shadow:0 0 0 3px rgba(229,193,123,.18)}
+#vTime{font-size:11px!important;font-weight:500;color:rgba(255,255,255,.82);min-width:64px;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#shadeBot{height:calc(230px + var(--sab));background:linear-gradient(to top,rgba(9,12,16,.78),rgba(9,12,16,0))}
+#dwellTip{bottom:calc(136px + var(--sab));background:rgba(9,12,16,.6);border:1px solid rgba(229,193,123,.35);font-weight:500;color:#f1dcae}
+body.videoPlaying #dwellTip{display:none!important}
+/* 纯享沉浸：轻点画面隐藏控件 */
+#top, #tools, #vRouteTag, #tourBar, #vctl, #lifeBar, #dwellTip{transition:opacity .28s cubic-bezier(.22,1,.36,1)}
+body.lxOff #top, body.lxOff #tools, body.lxOff #vRouteTag, body.lxOff #tourBar, body.lxOff #vctl, body.lxOff #lifeBar, body.lxOff #dwellTip, body.lxOff .spots{opacity:0!important;pointer-events:none!important}
+/* 开场封面 */
+#enterWrap{bottom:calc(56px + var(--sab));gap:0}
+.lxCover{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:34px;text-align:center}
+.lxCoverT{font-size:26px;font-weight:300;letter-spacing:5px;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.7)}
+.lxCoverT b{font-weight:400;letter-spacing:6px}
+.lxCoverS{font-size:13px;font-weight:400;letter-spacing:3px;color:rgba(255,255,255,.86);text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.lxCoverLine{width:36px;height:1px;background:#e5c17b;opacity:.85;margin-top:4px}
+#enterTip{display:none!important}
+#enterBtn{min-width:0;height:46px;padding:0 26px;border-radius:999px;font-size:15px;font-weight:500;letter-spacing:2px;color:#f3dcae;background:rgba(9,12,16,.42);border:1px solid #e5c17b;box-shadow:none;animation:none;display:flex;align-items:center;gap:10px}
+#enterBtn .lxIco{color:#e5c17b}
+/* 二维码卡片 */
+#qrMask{position:absolute;inset:0;z-index:80;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .26s cubic-bezier(.22,1,.36,1)}
+#qrMask.on{opacity:1;pointer-events:auto}
+#qrCard{position:absolute;left:50%;top:50%;z-index:81;width:min(320px,86vw);box-sizing:border-box;padding:22px 20px 18px;border-radius:20px;background:rgba(14,18,26,.94);border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;gap:12px;transform:translate(-50%,-50%) scale(.94);opacity:0;pointer-events:none;will-change:transform,opacity;transition:transform .26s cubic-bezier(.22,1,.36,1),opacity .26s cubic-bezier(.22,1,.36,1);text-align:center}
+#qrCard.on{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
+#qrClose{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.8)}
+.qrTitle{font-size:16px;font-weight:500;letter-spacing:1px;margin-top:4px}
+.qrSign{font-size:11.5px;letter-spacing:1px;color:#e5c17b;margin-top:-6px}
+#qrBox{width:208px;height:208px;padding:0;border-radius:12px;background:#fff;overflow:hidden}
+#qrBox svg{display:block;width:100%;height:100%}
+#qrUrl{max-width:100%;font-size:11.5px;color:rgba(255,255,255,.66);word-break:break-all;line-height:1.4}
+#qrCopy{height:38px;padding:0 22px;border-radius:999px;border:1px solid #e5c17b;color:#f3dcae;font-size:13.5px;letter-spacing:1px;background:rgba(229,193,123,.06)}
+#qrToast{font-size:12px;color:#e5c17b;height:16px;opacity:0;transition:opacity .2s}
+#qrToast.on{opacity:1}
+/* 小助手抽屉 */
+#asstMask{position:absolute;inset:0;z-index:74;background:rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .26s cubic-bezier(.22,1,.36,1)}
+#asstMask.on{opacity:1;pointer-events:auto}
+#asstSheet{position:absolute;left:0;right:0;bottom:0;z-index:75;height:78%;display:flex;flex-direction:column;background:rgba(14,18,26,.95);border-radius:20px 20px 0 0;border-top:1px solid rgba(255,255,255,.12);transform:translateY(105%);opacity:0;will-change:transform,opacity;transition:transform .26s cubic-bezier(.22,1,.36,1),opacity .26s cubic-bezier(.22,1,.36,1);padding-bottom:var(--sab)}
+#asstSheet.on{transform:translateY(0);opacity:1}
+.asHead{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.asTitle{font-size:16px;font-weight:500;letter-spacing:.8px}
+.asSub{font-size:11.5px;color:rgba(255,255,255,.58);margin-top:3px;letter-spacing:.5px}
+#asstClose{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.8);background:rgba(255,255,255,.06)}
+#asstLog{flex:1;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.asMsg{max-width:84%;padding:10px 13px;border-radius:14px;font-size:13.5px;line-height:1.6;white-space:pre-line;word-break:break-word}
+.asMsg.bot{align-self:flex-start;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-bottom-left-radius:4px}
+.asMsg.me{align-self:flex-end;background:rgba(229,193,123,.16);border:1px solid rgba(229,193,123,.35);color:#fff;border-bottom-right-radius:4px}
+.asLink{display:inline-block;margin-top:6px;color:#e5c17b;font-size:12.5px;border-bottom:1px solid rgba(229,193,123,.5);padding:0;background:none}
+.asQuick{display:flex;flex-wrap:wrap;gap:7px;padding:6px 14px 8px}
+.asQuick button{height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(229,193,123,.45);color:#f1dcae;font-size:12px;background:rgba(229,193,123,.05);white-space:nowrap}
+.asInput{display:flex;gap:8px;padding:8px 14px 12px;border-top:1px solid rgba(255,255,255,.08)}
+#asstText{flex:1;min-width:0;height:40px;border-radius:20px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;padding:0 14px;font-size:14px;outline:none}
+#asstText::placeholder{color:rgba(255,255,255,.4)}
+#asstSend{flex:none;height:40px;padding:0 16px;border-radius:20px;border:1px solid #e5c17b;color:#f3dcae;font-size:13.5px;letter-spacing:1px}
+#btnNav{color:#fff;text-decoration:none}
+#btnRotate{display:none!important}
+#routeTools{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 16px 10px}
+.rtSeg{display:flex;padding:2px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
+.rtSeg button{display:flex;align-items:center;gap:5px;height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;color:rgba(255,255,255,.75)}
+.rtSeg button.on{color:#e5c17b;background:rgba(229,193,123,.12)}
+.rtRotate{display:flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.12);font-size:12.5px;color:rgba(255,255,255,.8)}
+.asMap{text-decoration:none}
+
+
+/* 双 video A/B 交替 + 加载圈 + 继续播放 */
+#videoWrap video.abVid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center center;opacity:0;z-index:1;transition:opacity 350ms cubic-bezier(.22,1,.36,1);background:transparent}
+#videoWrap video.abVid.abOn{opacity:1;z-index:2}
+#lxLoad{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;z-index:5;display:none;align-items:center;justify-content:center;pointer-events:none}
+#lxLoad.on{display:flex}
+.lxSpin{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(229,193,123,.22);border-top-color:#e5c17b;animation:lxspin 1s linear infinite;box-shadow:0 0 14px rgba(229,193,123,.25)}
+@keyframes lxspin{to{transform:rotate(360deg)}}
+#lxResume{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;display:none;height:42px;padding:0 22px;border-radius:999px;border:1px solid #e5c17b;color:#f3dcae;font-size:14px;letter-spacing:1.5px;background:rgba(9,12,16,.55)}
+#lxResume.on{display:block}
+
+#btnLang{font-size:13px!important;font-weight:500;letter-spacing:.5px;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+
+body.prestart #tools{opacity:1!important;pointer-events:auto!important}
+body.prestart #tools > :not(#btnLang){display:none!important}
+
+/* iPhone Safari 60fps：零 blur、零延迟触控、GPU 合成层 */
+button, a, [role="button"], .tab-item, .lifeBtn, .tbBtn, .toolBtn, .modeBtn, .crumb, .asQuick button, .glassTabs button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active, a:active, [role="button"]:active, .tab-item:active{transform:scale(.95);opacity:.78;transition:transform 60ms ease,opacity 60ms ease}
+#lifeBar .lifeBtn:active{transform:scale(.95)}
+#videoWrap video, #videoWrap video.abVid{transform:translateZ(0);will-change:opacity}
+.glass, #asstSheet{transition:transform 220ms cubic-bezier(.22,1,.36,1),opacity 220ms cubic-bezier(.22,1,.36,1)}
+#qrCard{transition:transform 220ms cubic-bezier(.22,1,.36,1),opacity 220ms cubic-bezier(.22,1,.36,1)}
+#lifeBar, #tourBar, #vctl, .glass, #asstSheet, #qrCard, #enterBtn{background-color:rgba(11,15,22,.92)}
+#lifeBar{background:rgba(11,15,22,.92);border-top:1px solid rgba(229,193,123,.18)}
+
+#lxLoad{width:auto;height:auto;margin:0;transform:translate(-50%,-50%);flex-direction:column;gap:12px}
+#lxLoadTxt{font-size:13px;letter-spacing:1px;color:#f1dcae;text-shadow:0 1px 6px rgba(0,0,0,.7);white-space:nowrap}
+#routeEnd.final{align-items:center;background:rgba(9,12,16,.72);pointer-events:auto}
+#routeEnd.final .reCard{background:rgba(14,18,26,.92);border:1px solid rgba(229,193,123,.35);text-align:center;padding:26px 18px 20px}
+#routeEnd.final .reTitle{font-size:20px;font-weight:400;letter-spacing:2px}
+#reFinalBtns{justify-content:center;gap:10px;margin-top:18px}
+#reFinalBtns .reBtn{flex:1;height:42px;border-radius:999px;border:1px solid rgba(229,193,123,.6);background:none;color:#f3dcae;font-size:13.5px;font-weight:500;letter-spacing:.5px}
+#videoWrap.on{opacity:1}
+</style>
+</head>
+<body>
+<audio id="bgmAudio" src="assets/audio/handora_ambient.mp3" loop preload="auto" playsinline></audio>
+<div id="stage">
+  <div id="bgA"></div><div id="bgB"></div>
+  <div class="layer" id="layerA"><img alt="" draggable="false"><div class="spots"></div></div>
+  <div class="layer" id="layerB"><img alt="" draggable="false"><div class="spots"></div></div>
+  <div id="videoWrap"><video id="walkVideo" class="abVid abOn" playsinline webkit-playsinline muted autoplay preload="auto" disablepictureinpicture></video><video id="walkVideoB" class="abVid" muted playsinline webkit-playsinline muted preload="metadata" disablepictureinpicture></video><div id="lxLoad"><div class="lxSpin"></div><div id="lxLoadTxt">正在缓冲下一段…</div></div><button id="lxResume">点击继续播放</button></div>
+  <div id="shadeTop"></div><div id="shadeBot"></div>
+
+  <div id="top">
+    <div id="brandRow"><div id="brand">汉朵拉<small>实景步进漫游</small></div></div>
+    <div id="crumbs" aria-label="路线"></div>
+  </div>
+
+  <div id="sceneCard">
+    <div id="sceneTitle"></div>
+    <div id="sceneSub"></div>
+    <div id="hint">单指左右滑动环顾 · 双指放大 · 双击复位</div>
+  </div>
+
+  <div id="modeBar" class="hidden">
+    <button class="modeBtn" id="modeOneTake">▶ 一镜到底</button>
+    <button class="modeBtn on" id="modePhoto">▣ 高清实景图</button>
+  </div>
+  <div id="lifeBar" class="hidden">
+    <button class="lifeBtn" id="btnRoutes">路线</button>
+    <button class="lifeBtn" id="btnCommunity">社区活动</button>
+    <button class="lifeBtn" id="btnMerchant">招揽商家</button>
+    <button class="lifeBtn" id="btnPrice">房型价格</button>
+  </div>
+
+  <nav id="nav" class="hidden">
+    <button class="navBtn" id="btnBack">‹ 返回上一站</button>
+    <button class="navBtn" id="btnHome">⌂ 回到大门</button>
+    <button class="navBtn" id="btnMap">☰ 路线地图</button>
+  </nav>
+  <div id="tourBar" class="hidden">
+    <button class="tbBtn" id="tbPrev" aria-label="上一站">⏮<small>上一站</small></button>
+    <button class="tbBtn primary" id="tbPlay" aria-label="暂停或继续">❚❚<small>暂停</small></button>
+    <button class="tbBtn" id="tbReplay" aria-label="重播当前">↻<small>重播</small></button>
+    <button class="tbBtn" id="tbNext" aria-label="下一站">⏭<small>下一站</small></button>
+  </div>
+  <div id="dwellTip"></div>
+
+  <div id="enterWrap" class="hide">
+    <div id="enterTip">从大门出发，跟着箭头一步步走进汉朵拉</div>
+    <button id="enterBtn">进入汉朵拉 →</button>
+  </div>
+
+  <div id="tools">
+    <button class="toolBtn" id="btnRotate" aria-label="一键横屏">⟳ 横屏</button>
+    <button class="toolBtn" id="btnFull" aria-label="全屏">⛶ 全屏</button>
+  </div>
+  <button class="toolBtn" id="exitImmBtn" aria-label="退出全屏">✕ 退出全屏</button>
+
+  <div id="walkTip"></div>
+  <div id="scrubHint"></div>
+  <div id="vRouteTag"></div>
+  <div id="vctl">
+    <button id="vPlay" aria-label="播放/暂停">❚❚</button>
+    <div id="vProg"><div id="vTrack"><div id="vFill"></div><div id="vKnob"></div></div></div>
+    <div id="vTime">0:00 / 0:00</div>
+    <button id="vSkip">跳过 ›</button>
+  </div>
+
+  <div id="mapMask"></div>
+  <div id="mapSheet" role="dialog" aria-label="路线地图">
+    <div id="mapHead"><h2>路线地图</h2><button id="mapClose" aria-label="关闭">×</button></div>
+    <div id="mapBody"></div>
+  </div>
+
+  <div id="routeMask" class="glassMask"></div>
+  <div id="routeSheet" class="glass" role="dialog" aria-label="一镜到底路线">
+    <div class="glassHead"><h2>一镜到底路线</h2><button class="glassClose" id="routeClose" aria-label="关闭">×</button></div>
+    <div class="glassBody" id="routeBody"></div>
+  </div>
+
+  <div id="lifeMask" class="glassMask"></div>
+  <div id="lifeSheet" class="glass" role="dialog" aria-label="社区活动 · 招揽商家 · 房型价格">
+    <div class="glassHead"><h2 id="lifeTitle">社区活动</h2><button class="glassClose" id="lifeClose" aria-label="关闭">×</button></div>
+    <div class="glassTabs"><button data-pane="community" class="on">社区活动</button><button data-pane="merchant">招揽商家</button><button data-pane="price">房型价格</button></div>
+    <div class="glassBody" id="lifeBody"></div>
+  </div>
+  <div id="imgViewer"><img alt=""><div id="imgViewerCap"></div><button id="imgViewerClose" aria-label="关闭">×</button></div>
+
+  <div id="routeEnd" role="dialog" aria-label="路线播放完毕">
+    <div class="reCard">
+      <div class="reTitle" id="reTitle"></div>
+      <div class="reBtns" id="reFinalBtns" style="display:none">
+        <button class="reBtn" id="reAll">再看一遍</button>
+        <button class="reBtn" id="rePrice">查看房价</button>
+        <button class="reBtn" id="reAsst">咨询小助手</button>
+      </div>
+      <div class="reBtns">
+        <button class="reBtn primary" id="reNext">▶ 连播下一条</button>
+        <button class="reBtn" id="reReplay">↻ 重播本条</button>
+        <button class="reBtn" id="reList">☰ 其他路线</button>
+        <button class="reBtn" id="rePhoto">▣ 高清实景图</button>
+      </div>
+      <div class="reCount" id="reCount"></div>
+    </div>
+  </div>
+
+  <div id="loading">正在打开汉朵拉…</div>
+  <div id="errBox"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var CFG_URL = './walkthrough.json';
+var $ = function(id){ return document.getElementById(id); };
+var stage=$('stage'), bgA=$('bgA'), bgB=$('bgB'), bgCur=bgA, bgOther=bgB;
+var layers=[$('layerA'),$('layerB')], cur=0;
+var videoWrap=$('videoWrap'), video=$('walkVideo');
+
+/* ---------- 工具 ---------- */
+function pick(o, keys){ if(!o) return undefined; for(var i=0;i<keys.length;i++){ var v=o[keys[i]]; if(v!==undefined && v!==null && v!=='') return v; } return undefined; }
+function isAbs(u){ return /^(https?:)?\/\//i.test(u) || /^data:/i.test(u) || /^\//.test(u); }
+function joinPath(base, p){ if(!p) return ''; if(isAbs(p) || !base) return p; if(p.indexOf(base.replace(/^\.\//,''))===0) return p; return base.replace(/\/?$/,'/') + p.replace(/^\.\//,''); }
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+
+/* ---------- 配置解析（兼容常见字段别名） ---------- */
+var W = { title:'', start:null, order:[], nodes:{} };
+function normalize(raw){
+  var list = pick(raw, ['nodes','scenes','steps','points','locations']);
+  if(!list && Array.isArray(raw)) list = raw;
+  var arr = [];
+  if(Array.isArray(list)) arr = list.slice();
+  else if(list && typeof list === 'object'){ Object.keys(list).forEach(function(k){ var n=Object.assign({id:k}, list[k]); arr.push(n); }); }
+  if(!arr.length) throw new Error('walkthrough.json 中没有找到节点列表（nodes / scenes）');
+  var imgBase = pick(raw, ['imageBase','scenesBase','basePath','assetsBase']) || '';
+  var clipBase = pick(raw, ['clipBase','videoBase','clipsBase']) || '';
+  W.title = pick(raw, ['title','project','name']) || '汉朵拉';
+  arr.forEach(function(n, i){
+    var id = String(pick(n, ['id','nodeId','key','slug','name']) !== undefined ? pick(n, ['id','nodeId','key','slug']) : i);
+    var img = pick(n, ['image','img','photo','src','scene','picture','file','imageUrl']);
+    if(img && typeof img === 'object') img = pick(img, ['src','url','path']);
+    var node = {
+      id:id, index:i,
+      title: pick(n, ['title','name','label']) || id,
+      shortTitle: pick(n, ['shortTitle','short','shortName','crumb']) || '',
+      subtitle: pick(n, ['subtitle','description','desc']) || '',
+      image: joinPath(imgBase, img || ''),
+      enterTarget: pick(n, ['enterTarget','enterTo','firstTarget']),
+      enterClip: pick(n, ['enterClip','introClip']),
+      video: (function(){ var v = pick(n, ['video','nodeVideo','tourClip','oneShot','oneShotClip','videoSrc']); if(v && typeof v === 'object') v = pick(v, ['src','url','path']); if(!v && /\.(mp4|mov|m4v|webm)(\?|$)/i.test(String(n.src||''))) v = n.src; return v ? joinPath(clipBase, v) : ''; })(),
+      hotspots: []
+    };
+    if(!node.shortTitle) node.shortTitle = node.title;
+    var hs = pick(n, ['hotspots','arrows','links','exits','steps','next','connections','targets']) || [];
+    if((!Array.isArray(hs) || !hs.length) && Array.isArray(n.steps)) hs = n.steps;
+    if(!Array.isArray(hs)) hs = [];
+    hs.forEach(function(h){
+      if(typeof h === 'string' || typeof h === 'number') h = { target: h };
+      var t = pick(h, ['target','to','next','targetId','toId','node','goto','destination']);
+      var act = String(h.action || h.type || '').toLowerCase();
+      if(t === undefined && /commun|life|activ|merchant|recruit|price|pricing/.test(act)) t = '__action__';
+      if(t === undefined) return;
+      if(typeof t === 'object') t = pick(t, ['id','nodeId']);
+      var clip = pick(h, ['transitionClip','clip','video','transitionVideo','transition','clipUrl','videoUrl']);
+      if(clip && typeof clip === 'object') clip = pick(clip, ['src','url','path']);
+      var label = pick(h, ['label','text','title','name']) || '';
+      node.hotspots.push({
+        target: String(t), label: label,
+        x: pick(h, ['x','left','px','u']), y: pick(h, ['y','top','py','v']),
+        pos: h.position || h.pos || null,
+        clip: clip ? joinPath(clipBase, clip) : '',
+        back: h.back === true || h.direction === 'back' || h.type === 'back' || /^(返回|回到|回看|回)/.test(label),
+        action: (function(){ var a = String(h.action || h.type || '').toLowerCase(); if(/commun|life|activ/.test(a)) return 'community'; if(/merchant|recruit|shop/.test(a)) return 'merchant'; if(/price|pricing|room/.test(a)) return 'price'; return ''; })(),
+        priceKey: h.priceKey || h.roomType || h.highlight || ''
+      });
+    });
+    node.merchantAnchor = n.merchantAnchor === true;
+    W.nodes[id] = node; W.order.push(id);
+  });
+  // 数字索引 target（如 V2 scenes.json 的 to: 2）→ 节点 id
+  W.order.forEach(function(id){ W.nodes[id].hotspots.forEach(function(h){
+    if(!W.nodes[h.target]){ var k = parseInt(h.target,10); if(String(k)===h.target && W.order[k]) h.target = W.order[k]; }
+  }); });
+  W.order.forEach(function(id){ W.nodes[id].hotspots = W.nodes[id].hotspots.filter(function(h){ return h.target === '__action__' || !!W.nodes[h.target]; }); });
+  W.raw = raw;
+  var st = pick(raw, ['startNodeId','start','startNode','startId','entry','initial']);
+  if(st && typeof st === 'object') st = pick(st, ['id','nodeId']);
+  st = st !== undefined ? String(st) : null;
+  if(st && !W.nodes[st]){ var ks=parseInt(st,10); if(W.order[ks]) st=W.order[ks]; }
+  if(!st || !W.nodes[st]){
+    st = W.order.filter(function(id){ return /大门|gate/i.test(id + W.nodes[id].title) && !/招牌/.test(W.nodes[id].title); })[0] || W.order[0];
+  }
+  W.start = st;
+}
+
+/* ---------- 资源加载与预加载 ---------- */
+var imgCache = {};
+function loadImage(url){
+  if(imgCache[url]) return imgCache[url];
+  imgCache[url] = new Promise(function(res, rej){
+    var im = new Image(); im.decoding = 'async';
+    im.onload = function(){ (im.decode ? im.decode().catch(function(){}) : Promise.resolve()).then(function(){ res(im); }); };
+    im.onerror = function(){ delete imgCache[url]; rej(new Error('图片加载失败: ' + url)); };
+    im.src = url;
+  });
+  return imgCache[url];
+}
+var clipCache = {};
+function preloadClip(url){
+  if(!url || clipCache[url]) return;
+  var v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
+  v.preload = 'auto'; v.src = url; clipCache[url] = v;
+  try{ v.load(); }catch(e){}
+}
+function preloadNext(id){
+  var n = W.nodes[id]; if(!n) return;
+  n.hotspots.forEach(function(h){
+    var t = W.nodes[h.target];
+    if(t && t.image) loadImage(t.image).catch(function(){});
+    if(h.clip) preloadClip(h.clip);
+  });
+}
+
+/* ---------- 视图：自然广角 + 平移缩放 ---------- */
+var view = { iw:1, ih:1, vw:1, vh:1, fit:1, cover:1, base:1, s:1, tx:0, ty:0, maxS:3 };
+var portraitHint = $('hint');
+function measure(){
+  view.vw = Math.max(1, stage.offsetWidth || stage.clientWidth);
+  view.vh = Math.max(1, stage.offsetHeight || stage.clientHeight);
+}
+function computeScales(){
+  view.fit = Math.min(view.vw/view.iw, view.vh/view.ih);
+  view.cover = Math.max(view.vw/view.iw, view.vh/view.ih);
+  var portrait = view.vh > view.vw;
+  var ratio = view.cover / view.fit;       // cover 相对 contain 的放大倍数
+  // 默认 1.0× contain：完整显示全貌，不放大不裁切；用户可双指放大（最高 3×）或一键横屏
+  var boost = 1.0;
+  view.base = view.fit;
+  view.maxS = Math.max(view.fit * 3, view.cover);
+  view.boost = boost;
+}
+function clampPan(){
+  var dw = view.iw*view.s, dh = view.ih*view.s;
+  if(dw <= view.vw + 0.5) view.tx = (view.vw - dw)/2; else view.tx = clamp(view.tx, view.vw - dw, 0);
+  if(dh <= view.vh + 0.5) view.ty = (view.vh - dh)/2; else view.ty = clamp(view.ty, view.vh - dh, 0);
+}
+function applyView(){
+  var t = 'translate3d(' + view.tx.toFixed(2) + 'px,' + view.ty.toFixed(2) + 'px,0) scale(' + view.s.toFixed(5) + ')';
+  layers.forEach(function(L){ L.style.transform = t; });
+  placeSpots();
+  if(videoWrap.classList.contains('on') || videoOn) layoutVideo();
+}
+function resetView(keepCenter){
+  var cx = (view.vw/2 - view.tx)/view.s, cy = (view.vh/2 - view.ty)/view.s;
+  computeScales();
+  view.s = view.base;
+  if(keepCenter && isFinite(cx)){ view.tx = view.vw/2 - cx*view.s; view.ty = view.vh/2 - cy*view.s; }
+  else { view.tx = (view.vw - view.iw*view.s)/2; view.ty = (view.vh - view.ih*view.s)/2; }
+  clampPan(); applyView();
+}
+function zoomAt(ns, px, py){
+  ns = clamp(ns, view.fit, view.maxS);
+  var ix = (px - view.tx)/view.s, iy = (py - view.ty)/view.s;
+  view.s = ns; view.tx = px - ix*ns; view.ty = py - iy*ns;
+  clampPan(); applyView();
+}
+function setLayerSize(L, iw, ih){ L.style.width = iw + 'px'; L.style.height = ih + 'px'; }
+
+/* ---------- 坐标映射（CSS 横屏旋转时同步换算触摸方向） ---------- */
+var rot90 = false;
+function toLocal(cx, cy){
+  if(!rot90){ var r = stage.getBoundingClientRect(); return { x: cx - r.left, y: cy - r.top }; }
+  // 舞台 rotate(90deg)、origin 左上、left = 100vw：screenX = W - localY，screenY = localX
+  return { x: cy, y: window.innerWidth - cx };
+}
+function localDelta(dx, dy){ return rot90 ? { x: dy, y: -dx } : { x: dx, y: dy }; }
+
+/* ---------- 热点 ---------- */
+var CHEV = '<svg viewBox="0 0 34 34" aria-hidden="true"><path d="M6 9 L17 19 L28 9" fill="none" stroke="#1b1408" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><path d="M6 9 L17 19 L28 9" fill="none" stroke="#ffd98a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 20 L17 30 L28 20" fill="none" stroke="#1b1408" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/><path d="M6 20 L17 30 L28 20" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function normCoord(v, other){
+  if(v === undefined || v === null) return 0.5;
+  v = parseFloat(v); if(!isFinite(v)) return 0.5;
+  return v; // 统一在 buildSpots 中判断 0~1 / 0~100
+}
+function buildSpots(L, node){
+  var box = L.querySelector('.spots'); box.innerHTML = '';
+  var hs = node.hotspots;
+  var anyPct = hs.some(function(h){ var x=parseFloat(h.x), y=parseFloat(h.y); if(h.pos){ x=parseFloat(pick(h.pos,['x','left'])); y=parseFloat(pick(h.pos,['y','top'])); } return x > 1 || y > 1; });
+  hs.forEach(function(h){
+    var x = h.x, y = h.y;
+    if(h.pos){ x = pick(h.pos,['x','left']); y = pick(h.pos,['y','top']); }
+    x = normCoord(x); y = normCoord(y);
+    if(anyPct){ x /= 100; y /= 100; }
+    x = clamp(x, 0.02, 0.98); y = clamp(y, 0.02, 0.98);
+    var el = document.createElement('button');
+    el.className = 'spot' + (h.back ? ' back' : '') + (y < 0.28 ? ' below' : '');
+    el.setAttribute('data-x', x); el.setAttribute('data-y', y); el.setAttribute('data-target', h.target);
+    var label = h.label || ('前往 ' + W.nodes[h.target].shortTitle);
+    el.innerHTML = '<span class="spotInner"><span class="arrowPad"><span class="chev">' + (h.back ? '<span style="display:block;transform:rotate(180deg)">' + CHEV + '</span>' : CHEV) + '</span></span><span class="spotLabel"></span></span>';
+    el.querySelector('.spotLabel').textContent = label;
+    el.setAttribute('aria-label', label);
+    el.addEventListener('click', function(ev){ ev.stopPropagation(); if(moved) return; if(h.action && h.target === '__action__'){ openLife(h.action, h.priceKey); return; } goVia(h); });
+    box.appendChild(el);
+  });
+  L._hs = hs;
+  buildChips(L, node);
+}
+function placeSpots(){
+  var L = layers[cur];
+  var spots = L.querySelectorAll('.spot');
+  for(var i=0;i<spots.length;i++){
+    var el = spots[i], x = parseFloat(el.getAttribute('data-x')), y = parseFloat(el.getAttribute('data-y'));
+    var sx = view.tx + x*view.iw*view.s, sy = view.ty + y*view.ih*view.s;
+    // 热点的屏幕位置换算回图层本地坐标（图层自身带 translate+scale），保证标签大小恒定、位置跟随图片
+    var lx = (sx - view.tx)/view.s, ly = (sy - view.ty)/view.s;
+    el.style.transform = 'translate(' + lx.toFixed(2) + 'px,' + ly.toFixed(2) + 'px) scale(' + (1/view.s).toFixed(5) + ')';
+    var off = sx < -30 || sx > view.vw + 30 || sy < -30 || sy > view.vh + 30;
+    el.style.visibility = off ? 'hidden' : 'visible';
+    // 标签靠近左右边缘时向内收
+    var lab = el.querySelector('.spotLabel');
+    if(lab){ var lw = lab.offsetWidth || 120; var dx = 0;
+      if(sx - lw/2 < 8) dx = 8 - (sx - lw/2); else if(sx + lw/2 > view.vw - 8) dx = (view.vw - 8) - (sx + lw/2);
+      lab.style.transform = dx ? 'translateX(' + dx.toFixed(1) + 'px)' : '';
+    }
+  }
+}
+
+/* ---------- 导航状态 ---------- */
+var currentId = null, path = [], busy = false, started = false;
+function renderCrumbs(){
+  var c = $('crumbs'); c.innerHTML = '';
+  path.forEach(function(id, i){
+    if(i){ var s=document.createElement('span'); s.className='crumbSep'; s.textContent='→'; c.appendChild(s); }
+    var b = document.createElement('button');
+    b.className = 'crumb' + (i===path.length-1 ? ' cur' : '');
+    b.textContent = fixWord(W.nodes[id].shortTitle);
+    b.addEventListener('click', function(){ if(i < path.length-1) jumpTo(id, path.slice(0, i+1)); });
+    c.appendChild(b);
+  });
+  c.scrollLeft = c.scrollWidth;
+  $('btnBack').disabled = path.length <= 1;
+  $('btnHome').disabled = currentId === W.start && path.length <= 1;
+}
+function renderSceneCard(node){
+  $('sceneTitle').textContent = fixWord(node.title);
+  $('sceneSub').textContent = fixWord(node.subtitle || '');
+  var pannable = view.iw*view.s > view.vw + 2;
+  portraitHint.textContent = pannable ? '单指左右滑动环顾 · 双指放大 · 双击复位' : '双指放大查看细节 · 双击复位';
+}
+
+/* ---------- 场景切换 ---------- */
+function setBg(url){
+  bgOther.style.backgroundImage = 'url("' + url + '")';
+  bgOther.classList.add('on'); bgCur.classList.remove('on');
+  var t = bgCur; bgCur = bgOther; bgOther = t;
+}
+function showNodeInstant(id){
+  var node = W.nodes[id], L = layers[cur];
+  return loadImage(node.image).then(function(im){
+    L.querySelector('img').src = im.src;
+    view.iw = im.naturalWidth; view.ih = im.naturalHeight;
+    setLayerSize(L, view.iw, view.ih);
+    buildSpots(L, node);
+    L.classList.add('show'); L.style.opacity = '';
+    layers[1-cur].classList.remove('show');
+    setBg(node.image);
+    measure(); resetView(false);
+    currentId = id;
+    renderSceneCard(node); renderCrumbs();
+    preloadNext(id);
+  });
+}
+function crossTo(id, mode){
+  // 平滑推进 + 淡入：旧图层轻微放大并淡出，新图层从略小推进到 1
+  var node = W.nodes[id];
+  return loadImage(node.image).then(function(im){
+    var from = layers[cur], to = layers[1-cur];
+    to.querySelector('img').src = im.src;
+    var oldIw = view.iw, oldIh = view.ih;
+    view.iw = im.naturalWidth; view.ih = im.naturalHeight;
+    setLayerSize(to, view.iw, view.ih);
+    buildSpots(to, node);
+    measure();
+    // 新场景用自己的默认视角
+    computeScales(); view.s = view.base; view.tx = (view.vw - view.iw*view.s)/2; view.ty = (view.vh - view.ih*view.s)/2; clampPan();
+    var baseT = 'translate3d(' + view.tx.toFixed(2) + 'px,' + view.ty.toFixed(2) + 'px,0) scale(' + view.s.toFixed(5) + ')';
+    // 旧图层：保持它当前的视图
+    to.style.transition = 'none'; from.style.transition = 'none';
+    to.style.transform = baseT + ' scale(' + (mode === 'back' ? 1.06 : 0.94) + ')';
+    to.style.opacity = '0'; to.style.zIndex = '3'; from.style.zIndex = '2';
+    to.classList.add('show');
+    void to.offsetWidth;
+    var dur = 620;
+    to.style.transition = 'opacity ' + dur + 'ms ease, transform ' + dur + 'ms cubic-bezier(.2,.7,.2,1)';
+    from.style.transition = 'opacity ' + dur + 'ms ease, transform ' + dur + 'ms cubic-bezier(.2,.7,.2,1)';
+    to.style.transform = baseT; to.style.opacity = '1';
+    from.style.opacity = '0';
+    from.style.transform = from.style.transform + ' scale(' + (mode === 'back' ? 0.95 : 1.07) + ')';
+    setBg(node.image);
+    from.querySelector('.spots').style.opacity = '0';
+    return new Promise(function(res){
+      setTimeout(function(){
+        from.classList.remove('show'); from.style.transition = ''; to.style.transition = '';
+        from.style.opacity = ''; to.style.opacity = ''; from.style.zIndex = ''; to.style.zIndex = '';
+        from.querySelector('.spots').innerHTML = ''; from.querySelector('.spots').style.opacity = '';
+        cur = 1-cur;
+        applyView();
+        currentId = id;
+        renderSceneCard(node); renderCrumbs();
+        preloadNext(id);
+        res();
+      }, dur + 30);
+    });
+  });
+}
+
+/* ---------- 过渡视频 ---------- */
+var videoOn = false, vidInfo = { vw:0, vh:0 };
+function layoutVideo(){
+  // 视频始终 width/height 100% + object-fit: contain，上下左右严格居中，不放大不裁切
+  video.style.width = '100%'; video.style.height = '100%'; video.style.transform = 'none';
+  if(!vidInfo.vw) return;
+}
+var clipCtl = null;
+function fmtT(t){ if(!isFinite(t) || t < 0) t = 0; var m = Math.floor(t/60), s = Math.floor(t%60); return m + ':' + (s < 10 ? '0' : '') + s; }
+
+/* ===== 一镜到底稳定播放：双 video A/B 交替、缓冲等待、继续播放 ===== */
+var lxB = document.getElementById('walkVideoB'), lxStandbySrc = '', lxKeepWrap = false;
+function lxIsRoute(url){ try{ return OT.some(function(r){ return r.video === url; }); }catch(_){ return false; } }
+function lxOther(){ return video === lxB ? document.getElementById('walkVideo') : lxB; }
+function lxShowResume(on){ var b = document.getElementById('lxResume'); if(b) b.classList.toggle('on', !!on); if(on) lxSpin(false); }
+var lxSpinTimer = null;
+function lxSpin(on){ var b = document.getElementById('lxLoad'); if(!b) return; if(on){ if(lxSpinTimer || b.classList.contains('on')) return; lxSpinTimer = setTimeout(function(){ lxSpinTimer = null; if(videoOn && !document.getElementById('lxResume').classList.contains('on')) b.classList.add('on'); }, 400); } else { clearTimeout(lxSpinTimer); lxSpinTimer = null; b.classList.remove('on'); } }
+function lxPosterFor(url){ try{ var r = OT.filter(function(x){ return x.video === url; })[0]; return r && r.poster ? r.poster : ''; }catch(_){ return ''; } }
+function lxPrepareVideo(url){
+  var swapped = false, other = lxOther();
+  if(lxIsRoute(url) && other && other.getAttribute('src') === url && lxStandbySrc === url){
+    // 备用 video 已预缓冲：提升为顶层并叠化切入，旧 video 垫底
+    var old = video;
+    video = other; lxStandbySrc = '';
+    video.classList.add('abOn'); old.classList.remove('abOn');
+    setTimeout(function(){ try{ old.pause(); }catch(_){} }, 380);
+    setTimeout(function(){ if(old !== video){ try{ old.pause(); }catch(_){} } }, 900);
+    swapped = true;
+  } else {
+    video.classList.add('abOn');
+    var po = lxPosterFor(url); if(po) video.setAttribute('poster', po); else video.removeAttribute('poster');
+  }
+  return swapped;
+}
+function lxBindWaiting(v){
+  if(v.__lxBound) return; v.__lxBound = true;
+  ['loadstart','waiting','stalled'].forEach(function(ev){ v.addEventListener(ev, function(){ if(v === video && videoOn && lxIsRoute(v.getAttribute('src') || '')) lxSpin(true); }); });
+  ['canplay','playing','canplaythrough','seeked'].forEach(function(ev){ v.addEventListener(ev, function(){ if(v === video){ lxSpin(false); if(ev === 'playing') lxShowResume(false); } }); });
+  var lxCheckPreload = function(){ if(v !== video || !otMode || !OT.length) return; var d = v.duration; if(isFinite(d) && d > 0 && (v.currentTime / d >= 0.65 || lxBufferedNearEnd(v, d))) lxPreloadNext(); };
+  v.addEventListener('timeupdate', lxCheckPreload); v.addEventListener('seeked', lxCheckPreload); v.addEventListener('progress', lxCheckPreload);
+}
+function lxBufferedNearEnd(v, d){ try{ var b = v.buffered; for(var i=0;i<b.length;i++){ if(b.start(i) <= v.currentTime + 0.5 && b.end(i) >= d - 3) return true; } }catch(_){} return false; }
+function lxPreloadNext(){
+  if(!otMode || otIndex < 0 || otIndex >= OT.length - 1) return;
+  var nx = OT[otIndex + 1]; if(!nx || !nx.video) return;
+  var sb = lxOther(); if(!sb) return;
+  if(sb.getAttribute('src') === nx.video){ lxStandbySrc = nx.video; return; }
+  sb.classList.remove('abOn'); sb.muted = true; sb.preload = 'auto';
+  if(nx.poster) sb.setAttribute('poster', nx.poster);
+  sb.autoplay = false; sb.removeAttribute('autoplay');
+  sb.setAttribute('src', nx.video); lxStandbySrc = nx.video;
+  try{ sb.load(); }catch(_){}
+  try{ sb.pause(); }catch(_){}
+}
+
+function playClip(url, nextId, label){
+  return new Promise(function(resolve){
+    var done = false, startedPlay = false, nextReady = null, scrubbing = false;
+    var node = nextId ? W.nodes[nextId] : null;
+    nextReady = node ? loadImage(node.image).catch(function(){ return null; }) : Promise.resolve(null);
+    videoOn = true;
+    document.body.classList.add('videoPlaying');
+    videoWrap.style.transition = '';
+    video.setAttribute('playsinline',''); video.setAttribute('webkit-playsinline','');
+    video.muted = true; video.playsInline = true;
+    lxShowResume(false);
+    var lxSwapped = lxPrepareVideo(url);
+    video.muted = true; video.playsInline = true;
+    if(!lxSwapped){ try{ video.pause(); }catch(_){}
+    if(video.getAttribute('src') !== url){ video.setAttribute('src', url); try{ video.load(); }catch(e){} } }
+    lxBindWaiting(video);
+    try{ video.currentTime = 0; }catch(e){}
+    $('vctl').classList.add('on');
+    $('vPlay').textContent = '❚❚';
+    $('walkTip').textContent = label || (node ? '前往 ' + node.shortTitle : '');
+    $('walkTip').classList.add('on');
+    layers[cur].querySelector('.spots').style.opacity = '0';
+
+    var startTimer = setTimeout(function(){ if(!startedPlay){ if(otMode || lxIsRoute(url)) lxShowResume(true); else finish('timeout'); } }, 4500);
+    function cleanup(){
+      clearTimeout(startTimer);
+      video.removeEventListener('playing', onPlaying); video.removeEventListener('ended', onEnded);
+      video.removeEventListener('error', onError); video.removeEventListener('timeupdate', onTime);
+      $('vctl').classList.remove('on'); $('scrubHint').classList.remove('on');
+      $('walkTip').classList.remove('on');
+      clipCtl = null;
+    }
+    function finish(reason){
+      if(done) return; done = true; cleanup();
+      if(otMode && lxIsRoute(url) && reason !== 'switch' || (otMode && lxIsRoute(url) && reason === 'switch' && lxKeepWrap)){
+        // 一镜到底：保持 #videoWrap 全屏覆盖，不淡出、不露底图
+        resolve(reason); return;
+      }
+      Promise.resolve(nextReady).then(function(){
+        if(node) return swapUnderVideo(nextId);
+        layers[cur].querySelector('.spots').style.opacity = '';
+      }).then(function(){
+        videoWrap.style.transition = 'opacity .38s ease';
+        videoWrap.classList.remove('on');
+        setTimeout(function(){ try{ video.pause(); }catch(e){} videoOn = false; document.body.classList.remove('videoPlaying'); resolve(reason); if(!otMode && typeof scheduleDwell === 'function') scheduleDwell(); }, 400);
+      });
+    }
+    function updateBar(){
+      var d = video.duration, t = video.currentTime;
+      var pct = (isFinite(d) && d > 0) ? clamp(t / d, 0, 1) * 100 : 0;
+      $('vFill').style.width = pct + '%'; $('vKnob').style.left = pct + '%';
+      $('vTime').textContent = fmtT(t) + ' / ' + fmtT(d);
+    }
+    function reveal(){
+      if(startedPlay || done) return; startedPlay = true; clearTimeout(startTimer);
+      vidInfo.vw = video.videoWidth || 1280; vidInfo.vh = video.videoHeight || 720;
+      measure(); layoutVideo();
+      videoWrap.classList.add('on');
+      updateBar();
+    }
+    function onPlaying(){ reveal(); $('vPlay').textContent = '❚❚'; }
+    function onTime(){ if(!startedPlay && video.currentTime > 0 && !video.paused) reveal(); if(!scrubbing) updateBar(); }
+    function onEnded(){ finish('ended'); }
+    function onError(){ if(otMode || lxIsRoute(url)){ lxShowResume(true); return; } finish('error'); }
+    video.addEventListener('playing', onPlaying);
+    video.addEventListener('timeupdate', onTime);
+    video.addEventListener('ended', onEnded);
+    video.addEventListener('error', onError);
+    clipCtl = {
+      finish: finish,
+      seekTo: function(t){ if(done || !isFinite(video.duration)) return; video.currentTime = clamp(t, 0, Math.max(0, video.duration - 0.05)); updateBar(); },
+      setScrub: function(b){ scrubbing = b; if(!b) updateBar(); },
+      time: function(){ return video.currentTime; },
+      duration: function(){ return video.duration; },
+      paused: function(){ return video.paused; },
+      toggle: function(){
+        if(done) return;
+        if(video.paused){ reveal(); var p = video.play(); if(p && p.catch) p.catch(function(){}); $('vPlay').textContent = '❚❚'; }
+        else { video.pause(); $('vPlay').textContent = '▶'; }
+      }
+    };
+    var p = video.play();
+    if(p && p.catch) p.catch(function(){
+      if(done) return;
+      setTimeout(function(){
+        if(done || startedPlay) return;
+        if(otMode || lxIsRoute(url)){ lxShowResume(true); }
+        else if(video.readyState >= 2){ reveal(); try{ video.pause(); }catch(_){} $('vPlay').textContent = '▶'; }
+        else finish('autoplay-blocked');
+      }, 1200);
+    });
+  });
+}
+function swapUnderVideo(id){
+  // 视频盖在上面时，直接把当前图层换成下一站（无动画），视频淡出即露出下一站
+  var node = W.nodes[id], L = layers[cur];
+  return loadImage(node.image).then(function(im){
+    L.querySelector('img').src = im.src;
+    view.iw = im.naturalWidth; view.ih = im.naturalHeight;
+    setLayerSize(L, view.iw, view.ih);
+    buildSpots(L, node);
+    L.querySelector('.spots').style.opacity = '';
+    setBg(node.image);
+    measure(); resetView(false);
+    currentId = id;
+    renderSceneCard(node); renderCrumbs();
+    preloadNext(id);
+  }).catch(function(){});
+}
+
+/* ---------- 步进 ---------- */
+function goVia(h){
+  if(busy || !started && false) return;
+  if(busy) return;
+  busy = true;
+  var nextId = h.target;
+  var newPath = path.concat([nextId]);
+  var step;
+  if(h.clip){
+    step = playClip(h.clip, nextId, h.label).then(function(reason){
+      // 视频失败/被拦截：补一段平滑推进
+      if(reason === 'timeout' || reason === 'error' || reason === 'autoplay-blocked'){
+        if(currentId !== nextId) return crossTo(nextId, 'fwd');
+      }
+    });
+  }else{
+    step = crossTo(nextId, h.back ? 'back' : 'fwd');
+  }
+  step.then(function(){
+    path = newPath; renderCrumbs();
+    var tn = W.nodes[nextId];
+    if(!h.clip && tn && tn.video){ busy = false; return playNodeVideo(tn); }
+  }).catch(function(e){ console.warn(e); }).then(function(){ busy = false; });
+}
+function playNodeVideo(n){
+  if(busy || !n.video) return Promise.resolve();
+  busy = true;
+  return playClip(n.video, null, n.title).catch(function(){}).then(function(){ busy = false; });
+}
+function jumpTo(id, newPath, mode){
+  if(busy || id === currentId && (!newPath || newPath.length === path.length)) return;
+  busy = true;
+  crossTo(id, mode || 'back').then(function(){ path = newPath; renderCrumbs(); }).catch(function(e){ console.warn(e); }).then(function(){ busy = false; });
+}
+function startTour(){
+  if(started) return; started = true;
+  $('enterWrap').classList.add('hide');
+  $('nav').classList.remove('hidden');
+  document.body.classList.remove('prestart');
+  var n = W.nodes[currentId];
+  var fwd = null;
+  if(n.enterTarget && W.nodes[String(n.enterTarget)]) fwd = { target:String(n.enterTarget), clip:n.enterClip || '', label:'' };
+  if(!fwd) fwd = n.hotspots.filter(function(h){ return !h.back; })[0] || n.hotspots[0];
+  if(fwd) goVia(fwd);
+}
+
+/* ---------- 手势：单指平移、双指捏合、双击复位 ---------- */
+var pointers = {}, moved = false, pinch = null, lastTap = 0, downAt = 0, startPt = null;
+function pts(){ return Object.keys(pointers).map(function(k){ return pointers[k]; }); }
+stage.addEventListener('pointerdown', function(e){
+  if(videoOn) return;
+  pointers[e.pointerId] = toLocal(e.clientX, e.clientY);
+  try{ stage.setPointerCapture(e.pointerId); }catch(_){}
+  var p = pts();
+  if(p.length === 1){ moved = false; downAt = Date.now(); startPt = toLocal(e.clientX, e.clientY); }
+  if(p.length === 2){ pinch = { d: Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y), s: view.s }; moved = true; }
+});
+stage.addEventListener('pointermove', function(e){
+  if(!pointers[e.pointerId] || videoOn) return;
+  var prev = pointers[e.pointerId];
+  var lp = toLocal(e.clientX, e.clientY);
+  var dx = lp.x - prev.x, dy = lp.y - prev.y;
+  pointers[e.pointerId] = lp;
+  var p = pts();
+  if(p.length === 2 && pinch){
+    var d = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+    var mx = (p[0].x+p[1].x)/2, my = (p[0].y+p[1].y)/2;
+    if(pinch.d > 0) zoomAt(pinch.s * d / pinch.d, mx, my);
+    moved = true; return;
+  }
+  if(p.length === 1 && startPt){
+    if(Math.hypot(e.clientX - startPt.x, e.clientY - startPt.y) > 7) moved = true;
+    if(moved){ view.tx += dx; view.ty += dy; clampPan(); applyView(); }
+  }
+});
+function up(e){
+  if(!pointers[e.pointerId]) return;
+  delete pointers[e.pointerId];
+  var p = pts();
+  if(p.length < 2) pinch = null;
+  if(p.length === 0 && !moved && !videoOn){
+    var now = Date.now();
+    if(now - lastTap < 300 && now - downAt < 300){ resetView(false); lastTap = 0; }
+    else lastTap = now;
+  }
+  if(p.length === 1){ startPt = { x:p[0].x, y:p[0].y }; }
+  if(p.length === 0) immersiveTap(e);
+  setTimeout(function(){ if(!pts().length) moved = false; }, 0);
+}
+stage.addEventListener('pointerup', up);
+stage.addEventListener('pointercancel', up);
+stage.addEventListener('wheel', function(e){ e.preventDefault(); if(videoOn) return; var wl = toLocal(e.clientX, e.clientY); zoomAt(view.s * (e.deltaY < 0 ? 1.1 : 0.9), wl.x, wl.y); }, { passive:false });
+stage.addEventListener('gesturestart', function(e){ e.preventDefault(); });
+document.addEventListener('dblclick', function(e){ e.preventDefault(); });
+
+window.addEventListener('resize', function(){ measure(); resetView(true); });
+window.addEventListener('orientationchange', function(){ setTimeout(function(){ measure(); resetView(false); }, 250); });
+
+/* ---------- 控件 ---------- */
+$('enterBtn').addEventListener('click', startTour);
+$('btnBack').addEventListener('click', function(){ if(path.length > 1){ var np = path.slice(0, -1); jumpTo(np[np.length-1], np, 'back'); } });
+$('btnHome').addEventListener('click', function(){ if(currentId !== W.start || path.length > 1) jumpTo(W.start, [W.start], 'back'); });
+function openMap(){ renderMap(); $('mapMask').classList.add('on'); $('mapSheet').classList.add('on'); }
+function closeMap(){ $('mapMask').classList.remove('on'); $('mapSheet').classList.remove('on'); }
+$('btnMap').addEventListener('click', openMap);
+$('mapClose').addEventListener('click', closeMap);
+$('mapMask').addEventListener('click', closeMap);
+function renderMap(){
+  var body = $('mapBody'); body.innerHTML = '';
+  W.order.forEach(function(id, i){
+    var n = W.nodes[id];
+    var item = document.createElement('div'); item.className = 'mapItem' + (id === currentId ? ' cur' : '');
+    var dot = document.createElement('div'); dot.className = 'dot'; dot.textContent = String(i+1);
+    var card = document.createElement('button'); card.className = 'mapCard';
+    var links = n.hotspots.map(function(h){ return (h.back ? '↩ ' : '➜ ') + W.nodes[h.target].shortTitle; }).join('　');
+    card.innerHTML = '<div class="t"></div><div class="l"></div>';
+    card.querySelector('.t').textContent = n.title;
+    if(id === currentId){ var hh = document.createElement('span'); hh.className = 'mapHere'; hh.textContent = '当前位置'; card.querySelector('.t').appendChild(hh); }
+    if(id === W.start){ var hs = document.createElement('span'); hs.className = 'mapHere'; hs.textContent = '起点'; card.querySelector('.t').appendChild(hs); }
+    card.querySelector('.l').textContent = links || '—';
+    card.addEventListener('click', function(){
+      closeMap();
+      if(!started){ started = true; $('enterWrap').classList.add('hide'); $('nav').classList.remove('hidden'); document.body.classList.remove('prestart'); }
+      if(id === currentId) return;
+      var np = id === W.start ? [W.start] : (path.indexOf(id) >= 0 ? path.slice(0, path.indexOf(id)+1) : path.concat([id]));
+      jumpTo(id, np, 'fwd');
+    });
+    item.appendChild(dot); item.appendChild(card); body.appendChild(item);
+  });
+}
+
+
+/* ---------- 全屏 + 沉浸模式（iPhone Safari 不支持容器 Fullscreen API 时用沉浸模式） ---------- */
+var immersive = false, uiHidden = false;
+function fsElement(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
+function setImmersive(on){
+  immersive = on;
+  document.body.classList.toggle('immersive', on);
+  document.body.classList.toggle('uiHidden', on);
+  uiHidden = on;
+  $('btnFull').classList.toggle('on', on);
+  setTimeout(function(){ measure(); resetView(true); if(videoOn) layoutVideo(); }, 60);
+}
+function enterFullscreen(){
+  var el = document.documentElement;
+  var req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if(req && (document.fullscreenEnabled || document.webkitFullscreenEnabled)){
+    try{ var p = req.call(el, { navigationUI: 'hide' }); if(p && p.catch) p.catch(function(){}); }catch(_){}
+  }
+  setImmersive(true);
+}
+function exitFullscreen(){
+  if(fsElement()){ var ex = document.exitFullscreen || document.webkitExitFullscreen; try{ var p = ex.call(document); if(p && p.catch) p.catch(function(){}); }catch(_){} }
+  setImmersive(false);
+}
+$('btnFull').addEventListener('click', function(){ if(immersive) exitFullscreen(); else enterFullscreen(); });
+$('exitImmBtn').addEventListener('click', function(e){ e.stopPropagation(); exitFullscreen(); });
+document.addEventListener('fullscreenchange', function(){ if(!fsElement() && immersive && document.fullscreenEnabled) setImmersive(false); });
+document.addEventListener('webkitfullscreenchange', function(){ if(!fsElement() && immersive && document.webkitFullscreenEnabled) setImmersive(false); });
+function immersiveTap(e){
+  if(!immersive || videoOn) return;
+  var t = e.target;
+  if(t && t.closest && t.closest('button, #mapSheet, #crumbs, #vctl')) return;
+  uiHidden = !uiHidden;
+  document.body.classList.toggle('uiHidden', uiHidden);
+}
+
+/* ---------- 一键横屏（支持 orientation.lock；iPhone 锁竖屏时 CSS 旋转 90°） ---------- */
+var forcedLandscape = false, lockedByUs = false;
+function physicalLandscape(){ return window.innerWidth > window.innerHeight; }
+function applyRotation(){
+  rot90 = forcedLandscape && !physicalLandscape();
+  stage.classList.toggle('rot90', rot90);
+  $('btnRotate').classList.toggle('on', forcedLandscape || physicalLandscape());
+  document.body.classList.toggle('landscape', rot90 || physicalLandscape());
+  measure(); resetView(false); if(videoOn) layoutVideo();
+}
+$('btnRotate').addEventListener('click', function(){
+  var so = window.screen && window.screen.orientation;
+  if(!forcedLandscape){
+    forcedLandscape = true;
+    if(so && so.lock && !physicalLandscape()){
+      try{ var p = so.lock('landscape'); if(p && p.then){ p.then(function(){ lockedByUs = true; }).catch(function(){}); } }catch(_){}
+    }
+  }else{
+    forcedLandscape = false;
+    if(lockedByUs && so && so.unlock){ try{ so.unlock(); }catch(_){} lockedByUs = false; }
+  }
+  setTimeout(applyRotation, 120);
+});
+window.addEventListener('resize', function(){ setTimeout(applyRotation, 80); });
+window.addEventListener('orientationchange', function(){ setTimeout(applyRotation, 280); });
+document.body.classList.toggle('landscape', physicalLandscape());
+
+/* ---------- 视频：进度条拖动 + 左右轻扫前进/后退 + 播放暂停 ---------- */
+(function(){
+  var prog = $('vProg'), scrub = null;
+  function progSeek(clientX, clientY){
+    if(!clipCtl) return;
+    var r = $('vTrack').getBoundingClientRect();
+    var f = !rot90 ? (clientX - r.left) / Math.max(1, r.width) : (clientY - r.top) / Math.max(1, r.height);
+    var d = clipCtl.duration();
+    if(isFinite(d)) clipCtl.seekTo(clamp(f, 0, 1) * d);
+  }
+  prog.addEventListener('pointerdown', function(e){ if(!clipCtl) return; e.stopPropagation(); scrub = e.pointerId; clipCtl.setScrub(true); try{ prog.setPointerCapture(e.pointerId); }catch(_){} progSeek(e.clientX, e.clientY); });
+  prog.addEventListener('pointermove', function(e){ if(scrub !== e.pointerId) return; e.stopPropagation(); progSeek(e.clientX, e.clientY); });
+  function pend(e){ if(scrub !== e.pointerId) return; scrub = null; if(clipCtl) clipCtl.setScrub(false); }
+  prog.addEventListener('pointerup', pend); prog.addEventListener('pointercancel', pend);
+
+  $('vPlay').addEventListener('click', function(e){ e.stopPropagation(); if(clipCtl) clipCtl.toggle(); });
+  $('vSkip').addEventListener('click', function(e){ e.stopPropagation(); if(clipCtl) clipCtl.finish('skip'); });
+
+  var sw = null;
+  videoWrap.addEventListener('pointerdown', function(e){
+    if(!clipCtl || (e.target.closest && e.target.closest('#vctl, #tools, #exitImmBtn'))) return;
+    var l = toLocal(e.clientX, e.clientY);
+    sw = { id: e.pointerId, x: l.x, y: l.y, t0: clipCtl.time(), moved: false, wasPaused: clipCtl.paused() };
+  });
+  videoWrap.addEventListener('pointermove', function(e){
+    if(!sw || sw.id !== e.pointerId || !clipCtl) return;
+    var l = toLocal(e.clientX, e.clientY), dx = l.x - sw.x, dy = l.y - sw.y;
+    if(!sw.moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)){ sw.moved = true; clipCtl.setScrub(true); if(!clipCtl.paused()) video.pause(); }
+    if(sw.moved){
+      var d = clipCtl.duration(); if(!isFinite(d) || d <= 0) return;
+      var span = Math.max(d, 4);
+      var nt = clamp(sw.t0 + dx / Math.max(1, view.vw) * span, 0, d - 0.05);
+      clipCtl.seekTo(nt);
+      var hint = $('scrubHint'); hint.textContent = fmtT(nt) + ' / ' + fmtT(d); hint.classList.add('on');
+    }
+  });
+  function swEnd(e){
+    if(!sw || sw.id !== e.pointerId) return;
+    var was = sw; sw = null;
+    if(!clipCtl) return;
+    if(was.moved){
+      clipCtl.setScrub(false); $('scrubHint').classList.remove('on');
+      if(!was.wasPaused){ var p = video.play(); if(p && p.catch) p.catch(function(){}); }
+    }else{
+      /* 轻点画面改为隐藏/呼出控件 */
+    }
+  }
+  videoWrap.addEventListener('pointerup', swEnd); videoWrap.addEventListener('pointercancel', swEnd);
+})();
+
+
+/* ===== 文案红线：统一使用「社区」 ===== */
+function fixWord(s){ return String(s == null ? '' : s).split('\u56ed\u533a').join('社区'); }
+
+/* ===== 一镜到底路线（oneTakeRoutes） ===== */
+var OT = [], otIndex = -1, otMode = false, otAutoTimer = null;
+function normalizeRoutes(list, clipBase){
+  if(!list) return [];
+  if(!Array.isArray(list)){ if(Array.isArray(list.routes)) list = list.routes; else if(Array.isArray(list.items)) list = list.items; else list = Object.keys(list).map(function(k){ var v = list[k]; return typeof v === 'string' ? { id:k, video:v } : Object.assign({ id:k }, v); }); }
+  var out = [];
+  list.forEach(function(r, i){
+    if(typeof r === 'string') r = { video: r };
+    if(!r || typeof r !== 'object') return;
+    var v = pick(r, ['video','clip','src','url','videoUrl','file','path']);
+    if(v && typeof v === 'object') v = pick(v, ['src','url','path']);
+    var segs = r.clips || r.segments || r.videos;
+    if(!v && Array.isArray(segs) && segs.length === 1) v = typeof segs[0] === 'string' ? segs[0] : pick(segs[0], ['src','url','video']);
+    if(!v) return;
+    var poster = pick(r, ['poster','thumb','thumbnail','cover','image']);
+    if(poster && typeof poster === 'object') poster = pick(poster, ['src','url','path']);
+    out.push({
+      id: String(pick(r, ['id','routeId','key']) || ('route' + (i+1))),
+      title: fixWord(pick(r, ['title','name','label']) || ('路线 ' + (i+1))),
+      description: fixWord(pick(r, ['description','subtitle','desc','intro']) || ''),
+      video: joinPath(clipBase || '', v),
+      poster: poster ? joinPath('', poster) : '',
+      duration: parseFloat(pick(r, ['duration','durationSec','length'])) || 0,
+      startNode: pick(r, ['startNode','from','startNodeId']) || '',
+      endNode: pick(r, ['endNode','targetNode','to','endNodeId']) || '',
+      order: parseFloat(r.order)
+    });
+  });
+  if(out.length && out.every(function(r){ return isFinite(r.order); })) out.sort(function(a, b){ return a.order - b.order; });
+  return out;
+}
+function loadRoutes(){
+  var raw = W.raw || {};
+  var list = pick(raw, ['oneTakeRoutes','oneTakes','oneShotRoutes','routes']);
+  var routes = normalizeRoutes(list, raw.clipBase || '');
+  if(routes.length){ OT = routes; return Promise.resolve('walkthrough.json'); }
+  return fetch('./onetake-routes.fallback.json', { cache: 'no-cache' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+    OT = j ? normalizeRoutes(j.oneTakeRoutes || j, '') : [];
+    return OT.length ? 'onetake-routes.fallback.json' : 'none';
+  }).catch(function(){ OT = []; return 'none'; });
+}
+function fmtDur(s){ s = Math.round(s || 0); if(!s) return ''; var m = Math.floor(s/60), x = s%60; return m ? (m + '分' + (x < 10 ? '0' : '') + x + '秒') : (x + '秒'); }
+function setModeUI(){
+  $('modeOneTake').classList.toggle('on', otMode);
+  $('modePhoto').classList.toggle('on', !otMode);
+}
+function showChrome(){
+  started = true;
+  $('enterWrap').classList.add('hide');
+  document.body.classList.remove('prestart');
+  $('modeBar').classList.remove('hidden');
+  $('lifeBar').classList.remove('hidden');
+  $('tourBar').classList.remove('hidden');
+  if(OT.length) $('modeBar').classList.remove('hidden'); else $('modeBar').classList.add('hidden');
+}
+function enterPhotoMode(){
+  hideRouteEnd();
+  otMode = false; setModeUI();
+  showChrome();
+  $('nav').classList.remove('hidden');
+  if(videoOn && clipCtl){ clipCtl.finish('switch'); }
+  setTimeout(scheduleDwell, 600);
+}
+function playRoute(i, auto){
+  if(!OT.length) return;
+  i = (i + OT.length) % OT.length;
+  hideRouteEnd();
+  lxKeepWrap = otMode && videoOn;
+  if(videoOn && clipCtl){ clipCtl.finish('switch'); }
+  lxKeepWrap = false;
+  otMode = true; otIndex = i; setModeUI();
+  showChrome();
+  closeRoutes();
+  var r = OT[i];
+  $('vRouteTag').textContent = '一镜到底 ' + (i+1) + '/' + OT.length + ' · ' + r.title;
+  $('vRouteTag').classList.add('on');
+  var start = function(){
+    busy = true;
+    playClip(r.video, null, r.title).then(function(reason){
+      busy = false;
+      if(!otMode) $('vRouteTag').classList.remove('on');
+      if(reason === 'switch') return;
+      if(!otMode) return;
+      if(reason === 'ended' || reason === 'skip'){
+        if(i < OT.length - 1){ if(tourPlaying && !drawerPaused) playRoute(i + 1); else showRouteEnd(i, false); }
+        else showRouteEnd(i, false);
+      }
+      else { // 加载失败：回到高清实景图
+        enterPhotoMode();
+      }
+    });
+  };
+  // 等上一段视频完全收起再开始，避免控制器互相干扰
+  if(videoOn && clipCtl) setTimeout(start, 450); else start();
+}
+function showRouteEnd(i, autoNext){
+  var r = OT[i], nx = OT[(i+1) % OT.length];
+  var isFinal = i >= OT.length - 1;
+  $('routeEnd').classList.toggle('final', isFinal);
+  $('reFinalBtns').style.display = isFinal ? 'flex' : 'none';
+  $('routeEnd').querySelector('.reBtns:not(#reFinalBtns)').style.display = isFinal ? 'none' : '';
+  $('reTitle').textContent = isFinal ? '全程导览已看完' : '「' + r.title + '」播放完毕';
+  if(isFinal){ $('vRouteTag').classList.add('on'); document.body.classList.add('videoPlaying'); }
+  $('reNext').textContent = '▶ 连播下一条：' + nx.title;
+  $('routeEnd').classList.add('on');
+  clearTimeout(otAutoTimer);
+  var left = 6;
+  function tick(){
+    if(!$('routeEnd').classList.contains('on')) return;
+    if(left <= 0){ playRoute(i+1); return; }
+    $('reCount').textContent = autoNext ? (left + ' 秒后自动连播下一条') : '';
+    left--; otAutoTimer = setTimeout(tick, 1000);
+  }
+  $('reNext').style.display = i >= OT.length - 1 ? 'none' : '';
+  if(autoNext && i < OT.length - 1) tick(); else $('reCount').textContent = '';
+}
+function hideRouteEnd(){ clearTimeout(otAutoTimer); $('routeEnd').classList.remove('on'); }
+$('reNext').addEventListener('click', function(){ playRoute(otIndex + 1); });
+$('reReplay').addEventListener('click', function(){ playRoute(otIndex); });
+$('reList').addEventListener('click', function(){ hideRouteEnd(); openRoutes(); });
+$('rePhoto').addEventListener('click', function(){ enterPhotoMode(); });
+$('reAll').addEventListener('click', function(){ hideRouteEnd(); playRoute(0); });
+$('rePrice').addEventListener('click', function(){ openLife('price', ''); });
+$('reAsst').addEventListener('click', function(){ var b = document.getElementById('btnAssistant'); if(b) b.click(); });
+function renderRoutes(){
+  var body = $('routeBody'); body.innerHTML = '';
+  OT.forEach(function(r, i){
+    var b = document.createElement('button'); b.className = 'routeItem' + (otMode && i === otIndex ? ' cur' : '');
+    b.innerHTML = '<span class="rn"></span>' + (r.poster ? '<img alt="" loading="lazy">' : '') + '<span><div class="rt"></div><div class="rd"></div></span>';
+    b.querySelector('.rn').textContent = String(i+1);
+    if(r.poster) b.querySelector('img').src = r.poster;
+    b.querySelector('.rt').textContent = r.title;
+    b.querySelector('.rd').textContent = [fmtDur(r.duration), r.description].filter(Boolean).join(' · ');
+    b.addEventListener('click', function(){ playRoute(i); });
+    body.appendChild(b);
+  });
+}
+function openRoutes(){ if(!OT.length) return; renderRoutes(); $('routeMask').classList.add('on'); $('routeSheet').classList.add('on'); }
+function closeRoutes(){ $('routeMask').classList.remove('on'); $('routeSheet').classList.remove('on'); }
+$('routeClose').addEventListener('click', closeRoutes);
+$('routeMask').addEventListener('click', closeRoutes);
+$('modeOneTake').addEventListener('click', function(){ if(otMode && videoOn){ openRoutes(); return; } if($('routeEnd').classList.contains('on')){ openRoutes(); return; } playRoute(otIndex >= 0 ? otIndex : 0); });
+$('modePhoto').addEventListener('click', function(){
+  var wasPlaying = videoOn && otMode;
+  enterPhotoMode();
+  if(wasPlaying) setTimeout(function(){ if(!videoOn){ /* 停在当前高清实景图 */ } }, 500);
+});
+// 视频播放时点「跳过」：一镜到底路线 → 结束面板；普通过渡 → 直接到下一站
+$('vSkip').textContent = '跳过 ›';
+
+function startTourV2(){
+  if(started) return;
+  if(OT.length){ started = true; tourPlaying = true; updateTourBtn(); playRoute(0); return; }
+  startTour();
+  showChrome();
+  tourPlaying = true; updateTourBtn();
+  $('nav').classList.remove('hidden');
+}
+$('enterBtn').removeEventListener('click', startTour);
+$('enterBtn').addEventListener('click', startTourV2);
+
+/* ===== 生活气息：社区活动 / 招揽商家 / 房型价格 ===== */
+var LIFE = { community: null, merchant: null, price: null };
+var DEFAULT_COMMUNITY = [
+  { title: '社区活动与生活氛围', caption: '「不是租一间房，是接入一座城」\n来万象创业，先接入汉朵拉 · 老挝万象华人共享共创孵化社区。一个人来到老挝创业，最怕的不是没有机会，而是没有同行的人。这里不只是住处，更是创业者在老挝的落脚点：住下来、认识人、找资源、聊项目、少走弯路。', tag: '社区生活' },
+  { title: '周三项目路演日', caption: '提交 BP、团队与合作需求，平台基础筛选，打磨表达，定向邀请投资人、企业主、渠道方或潜在合伙人。', tag: '固定社区活动' },
+  { title: '周五圈层连接夜', caption: '明确主题，30 秒简洁介绍 + 定向匹配桌 + 自由交流，会后经同意发起连接。', tag: '固定社区活动' },
+  { title: '兴趣小组与交流', caption: '掼蛋小组 · 拳击小组 · 羽毛球小组。社区不定期组织聚餐、创业交流和项目分享，来访者、驻点团队和投资人都可以借此认识彼此。', tag: '兴趣小组' },
+  { title: '免费配套', caption: '共享茶台：免费使用，可容纳约 20 人\n小型会议室：免费使用，约 10 人，需预约\n电动车：每天可免费使用最多 2 小时\n公共洗衣机：原则上每周可免费使用最多 3 次\n长住房保洁：原则上每周 2 次基础保洁\n长住房床品：原则上每 10 天更换 1 次', tag: '配套服务' },
+  { title: '双会员圈层', caption: '精英会 · 私董会（审核制）', tag: '会员' }
+];
+var DEFAULT_PRICE = [
+  { title: 'A 区', rows: [ ['日租', '¥108–¥198'], ['月租', '¥1,880–¥4,280'], ['A13 办公室', '¥2,600/月（年付）'] ], keys: ['A', '大床', 'king'] },
+  { title: 'B 区', rows: [ ['月租', '¥2,200–¥4,200'], ['B03 年租', '¥1,600/月'] ], keys: ['B', '双床', '23'] }
+];
+var DEFAULT_MERCHANT = {
+  title: '招揽商家 · 共创招募',
+  subtitle: '老挝万象汉朵拉「首家华侨共创孵化社区」商家入驻与共创招募',
+  highlights: ['共享客流：入住创业者、来访团队与社区活动人群', '共创空间：大庭院、门廊、会客厅、整木茶室可用于活动与展示', '社区活动联动：周三项目路演日、周五圈层连接夜等固定活动'],
+  categories: [
+    { title: '特色餐饮 / 咖啡茶饮', caption: '为住户与访客提供日常餐饮、咖啡与茶饮。' },
+    { title: '数字游民办公配套', caption: '办公、打印、网络与商务服务等配套。' },
+    { title: '文创与生活服务', caption: '文创产品、生活便利与本地体验服务。' },
+    { title: '共创沙龙场地合作', caption: '沙龙、路演、分享会等场地与活动合作。' }
+  ],
+  contact: '入驻方式与合作细节请以汉朵拉社区现场说明为准。'
+};
+function asArray(x){ if(!x) return []; if(Array.isArray(x)) return x; if(typeof x === 'object'){ for(var k of ['items','list','activities','data','groups','rooms','categories']) if(Array.isArray(x[k])) return x[k]; return Object.keys(x).map(function(key){ var v = x[key]; return (v && typeof v === 'object' && !Array.isArray(v)) ? Object.assign({ title: key }, v) : { title: key, caption: String(v) }; }); } return []; }
+function normLifeItem(a){
+  if(typeof a === 'string') return { title: '', caption: fixWord(a), images: [] };
+  var imgs = a.images || a.photos || a.gallery || [];
+  if(typeof imgs === 'string') imgs = [imgs];
+  var one = pick(a, ['image','img','photo','src','url','picture']);
+  if(one && typeof one === 'object') one = pick(one, ['src','url','path']);
+  if(one) imgs = [one].concat(imgs);
+  imgs = imgs.map(function(x){ return typeof x === 'string' ? x : (x && pick(x, ['src','url','path','image'])) || ''; }).filter(Boolean);
+  var rows = [];
+  var pr = a.prices || a.rows || a.price;
+  if(Array.isArray(pr)) pr.forEach(function(r){ if(Array.isArray(r)) rows.push([fixWord(r[0]), fixWord(r[1])]); else if(r && typeof r === 'object') rows.push([fixWord(pick(r, ['label','name','title','type','period']) || ''), fixWord(pick(r, ['price','value','amount','text']) || '')]); });
+  else if(pr && typeof pr === 'object') Object.keys(pr).forEach(function(k){ rows.push([fixWord(k), fixWord(typeof pr[k] === 'object' ? JSON.stringify(pr[k]) : pr[k])]); });
+  else if(typeof pr === 'string' || typeof pr === 'number') rows.push(['参考价', fixWord(pr)]);
+  ['daily','dayRent','dailyRent'].forEach(function(k){ if(a[k]) rows.push(['日租', fixWord(a[k])]); });
+  ['monthly','monthRent','monthlyRent'].forEach(function(k){ if(a[k]) rows.push(['月租', fixWord(a[k])]); });
+  ['yearly','yearRent','annualRent'].forEach(function(k){ if(a[k]) rows.push(['年租', fixWord(a[k])]); });
+  var nodes = a.nodes || a.sceneIds || a.scenes || a.nodeIds || [];
+  if(typeof nodes === 'string') nodes = [nodes];
+  return { summary: fixWord(a.summary && a.summary !== (a.description || '') ? a.summary : ''), title: fixWord(pick(a, ['title','name','label','roomType','type']) || ''), caption: fixWord(pick(a, ['caption','desc','description','subtitle','text','intro']) || ''), tag: fixWord(pick(a, ['tag','category','group']) || ''), images: imgs, rows: rows, nodes: nodes, keys: a.keys || [] };
+}
+function setupLife(){
+  var raw = W.raw || {};
+  var ca = pick(raw, ['communityActivities','community','activities','lifeActivities','communityLife']);
+  var arr = asArray(ca).map(normLifeItem);
+  if(ca && !Array.isArray(ca) && Array.isArray(ca.programs)) arr = arr.concat(ca.programs.map(normLifeItem));
+  if(ca && !Array.isArray(ca) && ca.intro && arr.length) arr.unshift(normLifeItem({ title: ca.title || '社区活动', caption: ca.intro }));
+  if(ca && !Array.isArray(ca) && typeof ca === 'object' && (ca.images || ca.image) && !arr.length) arr = [normLifeItem(ca)];
+  LIFE.community = arr.length ? arr : DEFAULT_COMMUNITY.map(normLifeItem);
+  var rp = pick(raw, ['roomPricing','pricing','prices','roomPrices','priceList']);
+  var parr = [];
+  if(rp && !Array.isArray(rp) && Array.isArray(rp.zones)){
+    rp.zones.forEach(function(z){
+      var rows = [];
+      if(z.dailyRange) rows.push(['日租', fixWord(z.dailyRange)]);
+      if(z.monthlyRange) rows.push(['月租', fixWord(z.monthlyRange)]);
+      if(z.annualNote) rows.push(['年租', fixWord(z.annualNote)]);
+      (z.rooms || []).forEach(function(rm){
+        var parts = [];
+        if(rm.daily && rm.daily !== '—') parts.push('日租 ' + rm.daily);
+        if(rm.monthly && rm.monthly !== '—') parts.push('月租 ' + rm.monthly);
+        if(rm.annual && rm.annual !== '—') parts.push('年租 ' + rm.annual);
+        rows.push([fixWord([rm.roomNo, rm.roomType || rm.space || rm.name, rm.feature].filter(Boolean).join(' · ')), fixWord(parts.join(' / ') || '—')]);
+      });
+      if(z.office) rows.push([fixWord([z.office.roomNo, z.office.name].filter(Boolean).join(' · ')), fixWord([z.office.price, z.office.payment].filter(Boolean).join('（') + (z.office.payment ? '）' : ''))]);
+      parr.push({ title: fixWord(z.name || ((z.zone || '') + ' 区')), caption: fixWord(z.positioning || ''), summary: '', tag: '', images: [], rows: rows, nodes: [], keys: [String(z.zone || '')] });
+    });
+    LIFE.priceDisclaimer = fixWord(rp.disclaimer || '');
+  } else parr = asArray(rp).map(normLifeItem);
+  LIFE.price = parr.length ? parr : DEFAULT_PRICE.map(function(g){ var o = normLifeItem({ title: g.title }); o.rows = g.rows; o.keys = g.keys; return o; });
+  var mr = pick(raw, ['merchantRecruitment','merchants','merchant','recruitment','businessRecruitment']);
+  if(mr && typeof mr === 'object' && !Array.isArray(mr)){
+    var m = { title: fixWord(pick(mr, ['title','name']) || DEFAULT_MERCHANT.title), subtitle: fixWord(pick(mr, ['subtitle','description','desc','intro']) || ''), highlights: [], categories: [], contact: '', images: [] };
+    var hl = mr.highlights || mr.benefits || mr.advantages || [];
+    if(typeof hl === 'string') hl = [hl];
+    m.highlights = (Array.isArray(hl) ? hl : []).map(function(x){ return fixWord(typeof x === 'string' ? x : (pick(x, ['title','text','caption','name']) || '')); }).filter(Boolean);
+    var cats = mr.categories || mr.directions || mr.items || mr.types || [];
+    m.categories = asArray(cats).map(normLifeItem);
+    var ct = mr.contact || mr.contacts || '';
+    if(mr.guide && typeof mr.guide === 'object'){
+      var gtxt = (mr.guide.title ? mr.guide.title + '：' : '') + (Array.isArray(mr.guide.steps) ? mr.guide.steps.map(function(s, i){ return (i+1) + '. ' + s; }).join('  ') : '');
+      m.guide = fixWord(gtxt);
+      if(!ct && mr.guide.contact) ct = mr.guide.contact;
+    }
+    if(mr.anchorNodes) LIFE.merchantAnchors = mr.anchorNodes;
+    m.contact = fixWord(typeof ct === 'string' ? ct : Object.keys(ct).map(function(k){ return k + '：' + ct[k]; }).join('　'));
+    var im = mr.images || []; if(typeof im === 'string') im = [im];
+    m.images = im.map(function(x){ return typeof x === 'string' ? x : (x && pick(x, ['src','url','image'])) || ''; }).filter(Boolean);
+    LIFE.merchant = m;
+  } else if(Array.isArray(mr) && mr.length){
+    LIFE.merchant = { title: DEFAULT_MERCHANT.title, subtitle: DEFAULT_MERCHANT.subtitle, highlights: [], categories: mr.map(normLifeItem), contact: '', images: [] };
+  } else LIFE.merchant = DEFAULT_MERCHANT;
+}
+function cardEl(it, hl){
+  var c = document.createElement('div'); c.className = 'lifeCard' + (hl ? ' hl' : '');
+  if(it.tag){ var t = document.createElement('span'); t.className = 'lifeTag'; t.textContent = it.tag; c.appendChild(t); }
+  if(it.title){ var tt = document.createElement('div'); tt.className = 'lt'; tt.textContent = it.title; c.appendChild(tt); }
+  if(it.caption){ var cp = document.createElement('div'); cp.className = 'lc'; cp.textContent = it.caption; c.appendChild(cp); }
+  if(it.summary && it.summary !== it.caption){ var sm = document.createElement('div'); sm.className = 'lc'; sm.textContent = it.summary; c.appendChild(sm); }
+  (it.rows || []).forEach(function(r){ var row = document.createElement('div'); row.className = 'priceRow'; var a = document.createElement('span'); a.textContent = r[0]; var b = document.createElement('b'); b.textContent = r[1]; row.appendChild(a); row.appendChild(b); c.appendChild(row); });
+  (it.images || []).forEach(function(src){ var im = document.createElement('img'); im.src = src; im.alt = it.title || ''; im.loading = 'lazy'; im.addEventListener('click', function(){ openViewer(src, [it.title, it.caption].filter(Boolean).join(' · ')); }); c.appendChild(im); });
+  return c;
+}
+function openViewer(src, cap){ $('imgViewer').querySelector('img').src = src; $('imgViewerCap').textContent = cap || ''; $('imgViewer').classList.add('on'); }
+$('imgViewerClose').addEventListener('click', function(){ $('imgViewer').classList.remove('on'); });
+$('imgViewer').addEventListener('click', function(e){ if(e.target === $('imgViewer')) $('imgViewer').classList.remove('on'); });
+var lifePane = 'community';
+function renderLife(pane, highlightKey){
+  lifePane = pane;
+  var tabs = document.querySelectorAll('.glassTabs button');
+  for(var i=0;i<tabs.length;i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-pane') === pane);
+  var body = $('lifeBody'); body.innerHTML = '';
+  var hlEl = null;
+  if(pane === 'community'){
+    $('lifeTitle').textContent = '社区活动 · 有人气';
+    var withImg = LIFE.community.filter(function(it){ return it.images && it.images.length; });
+    if(withImg.length){
+      var g = document.createElement('div'); g.className = 'lifeGrid';
+      withImg.forEach(function(it){ var b = document.createElement('button'); var im = document.createElement('img'); im.src = it.images[0]; im.alt = it.title; im.loading = 'lazy'; var s = document.createElement('span'); s.textContent = it.title || it.tag || ''; b.appendChild(im); b.appendChild(s); b.addEventListener('click', function(){ openViewer(it.images[0], [it.title, it.caption].filter(Boolean).join(' · ')); }); g.appendChild(b); });
+      body.appendChild(g);
+    }
+    LIFE.community.forEach(function(it){ var c = cardEl(it, highlightKey && it.nodes && it.nodes.indexOf(highlightKey) >= 0); if(!hlEl && c.classList.contains('hl')) hlEl = c; body.appendChild(c); });
+  } else if(pane === 'merchant'){
+    var m = LIFE.merchant;
+    $('lifeTitle').textContent = m.title || '招揽商家';
+    var hero = document.createElement('div'); hero.className = 'merchantHero';
+    hero.innerHTML = '<div class="mhTags"><span class="mhTag">平台广告位</span><span class="mhTag alt">产品展示位</span></div><div class="mhText"></div><div class="mhMock"><div class="mhMockLogo">品牌 LOGO</div><div class="mhMockBody"><div class="mhMockTitle">主推产品 · 专属优惠</div><div class="mhMockSub">展示位示意 · 直达住户与创业客流</div></div><div class="mhMockBtn">了解 ›</div></div>';
+    hero.querySelector('.mhText').textContent = '支持入驻及合作商家直接在本平台挂品牌广告、展示主推产品与专属优惠，直达社区住户与华侨创业客流';
+    body.appendChild(hero);
+    if(m.subtitle){ var s0 = document.createElement('div'); s0.className = 'lifeCard'; var sc = document.createElement('div'); sc.className = 'lc'; sc.textContent = m.subtitle; s0.appendChild(sc); body.appendChild(s0); }
+    if(m.highlights && m.highlights.length){ var hc = document.createElement('div'); hc.className = 'lifeCard'; var ht = document.createElement('div'); ht.className = 'lt'; ht.textContent = '合作亮点'; hc.appendChild(ht); m.highlights.forEach(function(x){ var d = document.createElement('div'); d.className = 'lc'; d.textContent = '· ' + x; hc.appendChild(d); }); body.appendChild(hc); }
+    (m.categories || []).forEach(function(it){ body.appendChild(cardEl(it)); });
+    (m.images || []).forEach(function(src){ var c = document.createElement('div'); c.className = 'lifeCard'; var im = document.createElement('img'); im.src = src; im.loading = 'lazy'; im.addEventListener('click', function(){ openViewer(src, m.title); }); c.appendChild(im); body.appendChild(c); });
+    if(m.guide){ var gd = document.createElement('div'); gd.className = 'lifeCard'; var gdd = document.createElement('div'); gdd.className = 'lc'; gdd.textContent = m.guide; gd.appendChild(gdd); body.appendChild(gd); }
+    if(m.contact){ var cn = document.createElement('div'); cn.className = 'lifeNote'; cn.textContent = m.contact; body.appendChild(cn); }
+  } else {
+    $('lifeTitle').textContent = '房型与价格';
+    LIFE.price.forEach(function(it){
+      var hit = false;
+      if(highlightKey){ var k = String(highlightKey); hit = (it.keys || []).some(function(x){ return k.indexOf(x) >= 0; }) || (it.nodes || []).indexOf(k) >= 0 || (it.title && k.indexOf(it.title) >= 0); }
+      var c = cardEl(it, hit); if(hit && !hlEl) hlEl = c; body.appendChild(c);
+    });
+    var note = document.createElement('div'); note.className = 'lifeNote'; note.textContent = '最终价格、押金、水电与清洁等费用以签署的入住或租赁确认单为准。'; body.appendChild(note);
+  }
+  body.scrollTop = 0;
+  if(hlEl) setTimeout(function(){ hlEl.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 350);
+}
+function openLife(pane, highlightKey){ renderLife(pane || 'community', highlightKey); $('lifeMask').classList.add('on'); $('lifeSheet').classList.add('on'); }
+function closeLife(){ $('lifeMask').classList.remove('on'); $('lifeSheet').classList.remove('on'); $('imgViewer').classList.remove('on'); }
+$('lifeClose').addEventListener('click', closeLife);
+$('lifeMask').addEventListener('click', closeLife);
+(function(){ var tabs = document.querySelectorAll('.glassTabs button'); for(var i=0;i<tabs.length;i++) (function(b){ b.addEventListener('click', function(){ renderLife(b.getAttribute('data-pane')); }); })(tabs[i]); })();
+$('btnCommunity').addEventListener('click', function(){ openLife('community', currentId); });
+$('btnMerchant').addEventListener('click', function(){ openLife('merchant'); });
+$('btnPrice').addEventListener('click', function(){ openLife('price', priceKeyForNode(currentId)); });
+function priceKeyForNode(id){ if(id === '11_king_room') return 'A'; if(id === '12_room23') return 'B'; if(/office|办公/.test(id)) return 'A13'; return ''; }
+
+/* 场景内轻量快捷胶囊：社区活动 / 招揽商家 / 房型价格（不遮挡前进箭头） */
+function chipsForNode(node){
+  var id = node.id, txt = id + ' ' + node.title + ' ' + node.shortTitle;
+  var chips = (node.chips || []).slice();
+  var has = function(a){ return node.hotspots.some(function(h){ return h.action === a; }) || chips.some(function(c){ return c.action === a; }); };
+  var mAnchor = node.merchantAnchor === true || (LIFE.merchantAnchors || []).indexOf(id) >= 0;
+  if(/courtyard|porch|庭院|门廊/.test(txt) || mAnchor){
+    if(!has('community')) chips.push({ action: 'community', label: '看社区活动', x: 0.27, y: 0.20 });
+    if(!has('merchant')) chips.push({ action: 'merchant', label: '招揽商家', x: 0.73, y: 0.20 });
+  } else if(/honor|lounge|tearoom|会客厅|展厅|茶室/.test(txt)){
+    if(!has('community')) chips.push({ action: 'community', label: '看社区活动', x: 0.5, y: 0.18 });
+  }
+  if(/king_room|大床/.test(txt) && !has('price')) chips.push({ action: 'price', label: '查看房型价格', x: 0.5, y: 0.18, priceKey: 'A' });
+  if(/room23|23/.test(txt) && !/bath/.test(txt) && !has('price')) chips.push({ action: 'price', label: '查看房型价格', x: 0.5, y: 0.18, priceKey: 'B' });
+  if(/office|办公/.test(txt) && !has('price')) chips.push({ action: 'price', label: '查看办公价格', x: 0.5, y: 0.18, priceKey: 'A13' });
+  // 数据里声明的动作热点也用胶囊样式呈现
+  node.hotspots.forEach(function(h){ if(h.action && h.target === '__action__') chips.push({ action: h.action, label: h.label || ({ community: '看社区活动', merchant: '招揽商家', price: '查看房型价格' })[h.action], x: parseFloat(h.x) || 0.5, y: parseFloat(h.y) || 0.2, priceKey: h.priceKey }); });
+  return chips;
+}
+function buildChips(L, node){
+  var box = L.querySelector('.spots');
+  Array.prototype.forEach.call(box.querySelectorAll('.chip'), function(c){ c.remove(); });
+  chipsForNode(node).forEach(function(c){
+    var el = document.createElement('button');
+    el.className = 'chip ' + c.action;
+    var x = c.x > 1 ? c.x/100 : c.x, y = c.y > 1 ? c.y/100 : c.y;
+    el.setAttribute('data-x', clamp(x, 0.05, 0.95)); el.setAttribute('data-y', clamp(y, 0.05, 0.95));
+    var s = document.createElement('span'); s.textContent = fixWord(c.label); el.appendChild(s);
+    el.addEventListener('click', function(ev){ ev.stopPropagation(); if(moved) return; openLife(c.action, c.action === 'price' ? (c.priceKey || priceKeyForNode(node.id)) : (c.action === 'community' ? node.id : '')); });
+    box.appendChild(el);
+  });
+}
+var _placeSpots = placeSpots;
+placeSpots = function(){
+  _placeSpots();
+  var L = layers[cur];
+  Array.prototype.forEach.call(L.querySelectorAll('.chip'), function(el){
+    var x = parseFloat(el.getAttribute('data-x')), y = parseFloat(el.getAttribute('data-y'));
+    var sx = view.tx + x*view.iw*view.s, sy = view.ty + y*view.ih*view.s;
+    el.style.transform = 'translate(' + ((sx - view.tx)/view.s).toFixed(2) + 'px,' + ((sy - view.ty)/view.s).toFixed(2) + 'px) scale(' + (1/view.s).toFixed(5) + ')';
+    el.style.visibility = (sx < -30 || sx > view.vw + 30 || sy < -30 || sy > view.vh + 30) ? 'hidden' : 'visible';
+  });
+};
+
+
+/* ===== 自动导览连播 ===== */
+var tourPlaying = true, dwellTimer = null, dwellLeft = 0, dwellTick = null, drawerPaused = false, DWELL_SEC = 4;
+function clearDwell(){ clearTimeout(dwellTimer); clearInterval(dwellTick); dwellTimer = null; dwellTick = null; $('dwellTip').classList.remove('on'); }
+function mainForward(id){ var n = W.nodes[id]; if(!n) return null; return n.hotspots.filter(function(h){ return !h.back && !(h.action && h.target === '__action__'); })[0] || null; }
+function scheduleDwell(){
+  clearDwell();
+  if(otMode || !started || !tourPlaying || drawerPaused || videoOn) return;
+  var fwd = mainForward(currentId);
+  if(!fwd){ $('dwellTip').textContent = '全程导览结束 · 可点「重播」从头再看'; $('dwellTip').classList.add('on'); return; }
+  dwellLeft = DWELL_SEC;
+  var tip = $('dwellTip'); tip.classList.add('on');
+  function show(){ tip.textContent = dwellLeft + ' 秒后自动前往：' + fixWord(W.nodes[fwd.target].shortTitle); }
+  show();
+  dwellTick = setInterval(function(){ dwellLeft--; if(dwellLeft > 0) show(); }, 1000);
+  dwellTimer = setTimeout(function(){ clearDwell(); if(tourPlaying && !drawerPaused && !busy && !videoOn && !otMode) goVia(fwd); }, DWELL_SEC * 1000);
+}
+function updateTourBtn(){
+  var b = $('tbPlay');
+  b.innerHTML = tourPlaying ? '❚❚<small>暂停</small>' : '▶<small>继续</small>';
+}
+function setTourPlaying(on){
+  tourPlaying = on; updateTourBtn();
+  if(otMode || videoOn){
+    if(videoOn && clipCtl){ if(on && clipCtl.paused()) clipCtl.toggle(); if(!on && !clipCtl.paused()) clipCtl.toggle(); }
+    if(on && $('routeEnd').classList.contains('on')){ /* 结束面板保持 */ }
+  } else {
+    if(on) scheduleDwell(); else { clearDwell(); $('dwellTip').textContent = '已暂停 · 可拖动或双指放大看细节'; $('dwellTip').classList.add('on'); }
+  }
+}
+$('tbPlay').addEventListener('click', function(){ setTourPlaying(!tourPlaying); });
+$('tbReplay').addEventListener('click', function(){
+  clearDwell();
+  if(otMode){ tourPlaying = true; updateTourBtn(); playRoute(otIndex >= 0 ? otIndex : 0); }
+  else { tourPlaying = true; updateTourBtn(); jumpTo(W.start, [W.start], 'back'); setTimeout(scheduleDwell, 800); }
+});
+$('tbPrev').addEventListener('click', function(){
+  clearDwell();
+  if(otMode){ if(otIndex > 0) playRoute(otIndex - 1); else playRoute(0); return; }
+  if(path.length > 1){ var np = path.slice(0, -1); jumpTo(np[np.length-1], np, 'back'); }
+});
+$('tbNext').addEventListener('click', function(){
+  clearDwell();
+  if(otMode){ playRoute(otIndex + 1); return; }
+  var fwd = mainForward(currentId);
+  if(fwd && !busy) goVia(fwd);
+});
+$('btnRoutes').addEventListener('click', function(){ if(OT.length) openRoutes(); else openMap(); });
+
+// 节点切换完成后，安排自动倒计时进入下一站
+var _renderSceneCard2 = renderSceneCard;
+renderSceneCard = function(node){ _renderSceneCard2(node); if(!otMode) setTimeout(scheduleDwell, 50); };
+
+// 抽屉打开自动暂停，关闭按之前状态恢复
+var drawerWasPlaying = null, drawerCount = 0;
+function drawerOpened(){
+  drawerCount++;
+  if(drawerCount > 1) return;
+  drawerWasPlaying = tourPlaying;
+  drawerPaused = true;
+  clearDwell();
+  if(videoOn && clipCtl && !clipCtl.paused()){ clipCtl.toggle(); drawerVideoPaused = true; } else drawerVideoPaused = false;
+  if($('routeEnd').classList.contains('on')){ clearTimeout(otAutoTimer); }
+}
+var drawerVideoPaused = false;
+function drawerClosed(){
+  drawerCount = Math.max(0, drawerCount - 1);
+  if(drawerCount > 0) return;
+  drawerPaused = false;
+  if(drawerVideoPaused && videoOn && clipCtl && clipCtl.paused() && drawerWasPlaying) clipCtl.toggle();
+  if(drawerWasPlaying && !otMode && !videoOn) scheduleDwell();
+}
+['routeSheet','lifeSheet','mapSheet'].forEach(function(id){
+  var el = $(id), was = el.classList.contains('on');
+  new MutationObserver(function(){
+    var now = el.classList.contains('on');
+    if(now && !was) drawerOpened();
+    if(!now && was) drawerClosed();
+    was = now;
+  }).observe(el, { attributes: true, attributeFilter: ['class'] });
+});
+
+/* ---------- 调试信息（自测用） ---------- */
+window.__hvr = {
+  state: function(){
+    var L = layers[cur], img = L.querySelector('img');
+    var r = img.getBoundingClientRect();
+    return { currentId: currentId, path: path.slice(), started: started, busy: busy,
+      scale: view.s, fit: view.fit, cover: view.cover, base: view.base, boost: view.boost, zoomVsFit: view.s/view.fit, coverVsFit: view.cover/view.fit,
+      imgNatural: [view.iw, view.ih], imgRendered: [Math.round(r.width), Math.round(r.height)], viewport: [view.vw, view.vh], dpr: window.devicePixelRatio,
+      imgFilter: getComputedStyle(img).filter, layerFilter: getComputedStyle(L).filter,
+      spots: L.querySelectorAll('.spot').length, videoOn: videoOn, nodes: W.order.length,
+      rot90: rot90, immersive: immersive, uiHidden: uiHidden, landscapeClass: document.body.classList.contains('landscape'),
+      stageBox: [stage.offsetWidth, stage.offsetHeight],
+      routes: OT.length, routeSource: window.__hvrRouteSource || '', otMode: otMode, otIndex: otIndex, routeEnd: $('routeEnd').classList.contains('on'),
+      videoWrapBg: getComputedStyle(videoWrap).backgroundColor, videoFit: getComputedStyle(video).objectFit, skipBtnExists: !!document.getElementById('skipBtn'),
+      lifeOpen: $('lifeSheet').classList.contains('on'), lifePane: lifePane, routeSheetOpen: $('routeSheet').classList.contains('on'),
+      chips: Array.prototype.map.call(layers[cur].querySelectorAll('.chip'), function(c){ return c.className; }),
+      tourPlaying: tourPlaying, drawerPaused: drawerPaused, dwellOn: $('dwellTip').classList.contains('on'), dwellText: $('dwellTip').textContent, stageBg: getComputedStyle(stage).backgroundColor,
+      video: { t: +video.currentTime.toFixed(2), d: isFinite(video.duration) ? +video.duration.toFixed(2) : null, paused: video.paused, src: video.getAttribute('src'), fill: $('vFill').style.width } };
+  },
+  W: W
+};
+
+/* ---------- 启动 ---------- */
+measure();
+fetch(CFG_URL, { cache: 'no-cache' }).then(function(r){
+  if(!r.ok) throw new Error('读取 ' + CFG_URL + ' 失败：HTTP ' + r.status);
+  return r.json();
+}).then(function(raw){
+  normalize(raw);
+  if(W.title) document.title = fixWord(W.title);
+  setupLife();
+  return loadRoutes().then(function(src){ window.__hvrRouteSource = src; return showNodeInstant(W.start); });
+}).then(function(){
+  path = [W.start]; renderCrumbs();
+  $('loading').classList.add('hidden');
+  $('enterWrap').classList.remove('hide');
+  document.body.classList.add('prestart');
+  document.body.setAttribute('data-ready', '1');
+}).catch(function(err){
+  $('loading').classList.add('hidden');
+  var b = $('errBox'); b.style.display = 'flex';
+  b.innerHTML = '<div>漫游数据暂时无法加载</div><div style="font-size:13px;opacity:.75"></div>';
+  b.lastChild.textContent = String(err && err.message || err);
+  document.body.setAttribute('data-error', '1');
+});
+var LX = {
+  svg: function(inner, size){ size = size || 24; return '<svg class="lxIco" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'; },
+  prev: '<path d="M18 5.5v13L8.5 12z"/><path d="M5.5 5.5v13"/>',
+  next: '<path d="M6 5.5v13L15.5 12z"/><path d="M18.5 5.5v13"/>',
+  pause: '<path d="M9 5.5v13"/><path d="M15 5.5v13"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+  replay: '<path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path d="M4.5 4.5v4.2h4.2"/>',
+  route: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6.5a3 3 0 0 0 0-6h-5a3 3 0 0 1 0-6H16"/>',
+  act: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M15.5 5.8a3 3 0 0 1 0 5.4"/><path d="M17.5 14.4c1.7.7 2.8 2.3 3.1 4.6"/>',
+  biz: '<path d="M4 9.5 5.5 5h13L20 9.5"/><path d="M4 9.5a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/><path d="M5.5 11.5V19h13v-7.5"/><path d="M10 19v-4.5h4V19"/>',
+  price: '<path d="M4 11.5V5a1 1 0 0 1 1-1h6.5l8.5 8.5-7.5 7.5z"/><circle cx="8" cy="8" r="1.3"/>',
+  photo: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17.5 5-4.5 3.5 3 2.8-2.4 3.7 3.4"/>',
+  video: '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M10.3 9.3v5.4l4.4-2.7z"/>',
+  rotate: '<rect x="7" y="3.5" width="10" height="17" rx="2"/><path d="M3.5 9.5A9 9 0 0 1 7 5"/><path d="M20.5 14.5A9 9 0 0 1 17 19"/>',
+  full: '<path d="M4 9V4h5"/><path d="M15 4h5v5"/><path d="M20 15v5h-5"/><path d="M9 20H4v-5"/>',
+  qr: '<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M20.5 14v2"/><path d="M14 20.5h3"/><path d="M20.5 19v1.5"/>',
+  close: '<path d="M6.5 6.5l11 11"/><path d="M17.5 6.5l-11 11"/>',
+  arrow: '<path d="M4.5 12h15"/><path d="m14 6.5 5.5 5.5-5.5 5.5"/>'
+};
+
+/* 纯前端二维码生成器（字节模式，纠错等级 M，版本 1–10，自动选版本与掩码） */
+var QRGen = (function(){
+  var EXP = new Array(512), LOG = new Array(256);
+  (function(){ var x = 1; for(var i=0;i<255;i++){ EXP[i] = x; LOG[x] = i; x <<= 1; if(x & 0x100) x ^= 0x11d; } for(var j=255;j<512;j++) EXP[j] = EXP[j-255]; })();
+  function mul(a,b){ return (a && b) ? EXP[LOG[a] + LOG[b]] : 0; }
+  // 版本 1–10，纠错 M：[每块纠错码字数, [[块数, 每块数据码字数], ...]]
+  var ECM = {1:[10,[[1,16]]],2:[16,[[1,28]]],3:[26,[[1,44]]],4:[18,[[2,32]]],5:[24,[[2,43]]],6:[16,[[4,27]]],7:[18,[[4,31]]],8:[22,[[2,38],[2,39]]],9:[22,[[3,36],[2,37]]],10:[26,[[4,43],[1,44]]]};
+  var ALIGN = {1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50]};
+  function dataCodewords(v){ var t = 0; ECM[v][1].forEach(function(g){ t += g[0]*g[1]; }); return t; }
+  function rsGen(n){ var g = [1]; for(var i=0;i<n;i++){ var ng = new Array(g.length+1).fill(0); for(var j=0;j<g.length;j++){ ng[j] ^= g[j]; ng[j+1] ^= mul(g[j], EXP[i]); } g = ng; } return g; }
+  function rsEncode(data, n){ var g = rsGen(n), res = data.concat(new Array(n).fill(0)); for(var i=0;i<data.length;i++){ var c = res[i]; if(c){ for(var j=0;j<g.length;j++) res[i+j] ^= mul(g[j], c); } } return res.slice(data.length); }
+  function utf8(str){ return Array.from(new TextEncoder().encode(str)); }
+  function encode(text){
+    var bytes = utf8(text), ver = 0;
+    for(var v=1;v<=10;v++){ var cc = v < 10 ? 8 : 16; if(4 + cc + bytes.length*8 <= dataCodewords(v)*8){ ver = v; break; } }
+    if(!ver) throw new Error('内容过长');
+    var bits = [];
+    function put(val, len){ for(var i=len-1;i>=0;i--) bits.push((val >> i) & 1); }
+    put(4, 4); put(bytes.length, ver < 10 ? 8 : 16); bytes.forEach(function(b){ put(b, 8); });
+    var cap = dataCodewords(ver)*8;
+    put(0, Math.min(4, cap - bits.length)); while(bits.length % 8) bits.push(0);
+    var data = []; for(var i=0;i<bits.length;i+=8){ var b=0; for(var k=0;k<8;k++) b = (b<<1) | bits[i+k]; data.push(b); }
+    var pads = [0xEC, 0x11], pi = 0; while(data.length < dataCodewords(ver)) data.push(pads[pi++ % 2]);
+    var ecLen = ECM[ver][0], blocks = [], p = 0;
+    ECM[ver][1].forEach(function(g){ for(var n=0;n<g[0];n++){ var d = data.slice(p, p+g[1]); p += g[1]; blocks.push({ d:d, e:rsEncode(d, ecLen) }); } });
+    var out = [], maxD = Math.max.apply(null, blocks.map(function(b){ return b.d.length; }));
+    for(var i=0;i<maxD;i++) blocks.forEach(function(b){ if(i < b.d.length) out.push(b.d[i]); });
+    for(var i=0;i<ecLen;i++) blocks.forEach(function(b){ out.push(b.e[i]); });
+    var size = ver*4 + 17, m = [], fn = [];
+    for(var r=0;r<size;r++){ m.push(new Array(size).fill(0)); fn.push(new Array(size).fill(false)); }
+    function setF(r,c,val){ if(r<0||c<0||r>=size||c>=size) return; m[r][c] = val ? 1 : 0; fn[r][c] = true; }
+    function finder(r,c){ for(var dr=-1;dr<=7;dr++) for(var dc=-1;dc<=7;dc++){ var rr=r+dr, cc=c+dc; if(rr<0||cc<0||rr>=size||cc>=size) continue; var on = dr>=0&&dr<=6&&dc>=0&&dc<=6 && (dr===0||dr===6||dc===0||dc===6||(dr>=2&&dr<=4&&dc>=2&&dc<=4)); setF(rr,cc,on); } }
+    finder(0,0); finder(0,size-7); finder(size-7,0);
+    for(var i=8;i<size-8;i++){ setF(6,i,i%2===0); setF(i,6,i%2===0); }
+    var ap = ALIGN[ver];
+    ap.forEach(function(r){ ap.forEach(function(c){
+      if((r===6&&c===6)||(r===6&&c===size-7)||(r===size-7&&c===6)) return;
+      for(var dr=-2;dr<=2;dr++) for(var dc=-2;dc<=2;dc++) setF(r+dr, c+dc, Math.max(Math.abs(dr),Math.abs(dc)) !== 1);
+    }); });
+    setF(size-8, 8, true); // 固定黑模块
+    // 预留格式信息
+    for(var i=0;i<=8;i++){ if(i!==6){ fn[8][i]=true; fn[i][8]=true; } }
+    for(var i=0;i<8;i++){ fn[8][size-1-i]=true; fn[size-1-i][8]=true; }
+    fn[8][6]=true; fn[6][8]=true;
+    if(ver >= 7){ for(var i=0;i<6;i++) for(var j=0;j<3;j++){ fn[i][size-11+j]=true; fn[size-11+j][i]=true; } }
+    // 放置数据
+    var bi = 0, total = out.length*8, upward = true;
+    for(var col=size-1; col>0; col-=2){ if(col===6) col--;
+      for(var k=0;k<size;k++){ var row = upward ? size-1-k : k;
+        for(var t=0;t<2;t++){ var c = col - t; if(fn[row][c]) continue; var bit = 0; if(bi < total){ bit = (out[bi >> 3] >> (7 - (bi & 7))) & 1; bi++; } m[row][c] = bit; }
+      }
+      upward = !upward;
+    }
+    function maskFn(k,r,c){ switch(k){ case 0: return (r+c)%2===0; case 1: return r%2===0; case 2: return c%3===0; case 3: return (r+c)%3===0; case 4: return (Math.floor(r/2)+Math.floor(c/3))%2===0; case 5: return (r*c)%2 + (r*c)%3 === 0; case 6: return ((r*c)%2 + (r*c)%3)%2===0; default: return ((r+c)%2 + (r*c)%3)%2===0; } }
+    function applyMask(k){ for(var r=0;r<size;r++) for(var c=0;c<size;c++) if(!fn[r][c] && maskFn(k,r,c)) m[r][c] ^= 1; }
+    function drawFormat(k){
+      var d = (0 << 3) | k, rem = d; // 纠错 M = 00
+      for(var i=0;i<10;i++) rem = (rem << 1) ^ (((rem >> 9) & 1) * 0x537);
+      var bitsF = ((d << 10) | rem) ^ 0x5412;
+      function gb(i){ return ((bitsF >> i) & 1) === 1; }
+      for(var i=0;i<=5;i++) m[i][8] = gb(i) ? 1 : 0;
+      m[7][8] = gb(6)?1:0; m[8][8] = gb(7)?1:0; m[8][7] = gb(8)?1:0;
+      for(var i=9;i<15;i++) m[8][14-i] = gb(i)?1:0;
+      for(var i=0;i<8;i++) m[8][size-1-i] = gb(i)?1:0;
+      for(var i=8;i<15;i++) m[size-15+i][8] = gb(i)?1:0;
+      m[size-8][8] = 1;
+    }
+    function drawVersion(){ if(ver < 7) return; var rem = ver; for(var i=0;i<12;i++) rem = (rem << 1) ^ (((rem >> 11) & 1) * 0x1f25); var bitsV = (ver << 12) | rem;
+      for(var i=0;i<18;i++){ var bit = ((bitsV >> i) & 1); var a = size - 11 + i % 3, b = Math.floor(i / 3); m[b][a] = bit; m[a][b] = bit; } }
+    function penalty(){
+      var p = 0, r, c, i;
+      function line(arr){ var s = 0, run = 1; for(i=1;i<arr.length;i++){ if(arr[i]===arr[i-1]) run++; else { if(run>=5) s += run-2; run = 1; } } if(run>=5) s += run-2;
+        var str = arr.join(''); var pat1 = '10111010000', pat2 = '00001011101', idx = 0;
+        while((idx = str.indexOf(pat1, idx)) !== -1){ s += 40; idx++; } idx = 0; while((idx = str.indexOf(pat2, idx)) !== -1){ s += 40; idx++; }
+        return s; }
+      for(r=0;r<size;r++) p += line(m[r]);
+      for(c=0;c<size;c++){ var col=[]; for(r=0;r<size;r++) col.push(m[r][c]); p += line(col); }
+      for(r=0;r<size-1;r++) for(c=0;c<size-1;c++){ var v0 = m[r][c]; if(v0===m[r][c+1] && v0===m[r+1][c] && v0===m[r+1][c+1]) p += 3; }
+      var dark = 0; for(r=0;r<size;r++) for(c=0;c<size;c++) dark += m[r][c];
+      var pct = dark*100/(size*size); p += Math.floor(Math.abs(pct-50)/5)*10;
+      return p;
+    }
+    var best = 0, bestP = Infinity, bestM = null;
+    for(var k=0;k<8;k++){ applyMask(k); drawFormat(k); drawVersion(); var pen = penalty(); if(pen < bestP){ bestP = pen; best = k; bestM = m.map(function(row){ return row.slice(); }); } applyMask(k); }
+    return { size: size, modules: bestM, version: ver, mask: best };
+  }
+  function toSVG(text, quiet){ quiet = quiet == null ? 4 : quiet; var q = encode(text), n = q.size + quiet*2, d = '';
+    for(var r=0;r<q.size;r++) for(var c=0;c<q.size;c++) if(q.modules[r][c]) d += 'M' + (c+quiet) + ' ' + (r+quiet) + 'h1v1h-1z';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img" aria-label="二维码"><rect width="' + n + '" height="' + n + '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+  }
+  return { encode: encode, toSVG: toSVG };
+})();
+
+
+/* ===== 高端极简视觉 + 扫码分享 + 汉朵拉小助手 + 地图导航 ===== */
+var HANDORA_MAP_URL = 'https://maps.app.goo.gl/LaKFkj2RUw6dn9fY9';
+var HANDORA_ASSISTANT_API = ''; // 预留 /api/assistant 扩展钩子；为空时纯本地，不发任何请求
+(function(){
+  LX.svg = function(inner, size){ size = size || 24; return '<svg class="lxIco" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'; };
+  LX.nav = '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>';
+  LX.asst = '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.8V16H6.5A2.5 2.5 0 0 1 4 13.5z"/><path d="M12 7.2l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/>';
+  LX.rotate = '<rect x="7" y="3.5" width="10" height="17" rx="2"/><path d="M3.6 14.5a8.8 8.8 0 0 0 3 4"/><path d="M20.4 9.5a8.8 8.8 0 0 0-3-4"/>';
+  function S(k, s){ return LX.svg(LX[k], s); }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  /* 顶部右侧：导航 / 扫码 / 全屏 */
+  var tools = $('tools');
+  var nav = document.createElement('a'); nav.id = 'btnNav'; nav.className = 'toolBtn'; nav.href = HANDORA_MAP_URL; nav.target = '_blank'; nav.rel = 'noopener noreferrer'; nav.setAttribute('aria-label', '地图导航'); nav.innerHTML = S('nav', 22);
+  var qr = document.createElement('button'); qr.id = 'btnQR'; qr.className = 'toolBtn'; qr.setAttribute('aria-label', '扫码分享'); qr.innerHTML = S('qr', 21);
+  tools.insertBefore(nav, tools.firstChild); tools.insertBefore(qr, $('btnFull'));
+  $('btnRotate').hidden = true; $('btnRotate').style.display = 'none';
+  $('btnFull').innerHTML = S('full', 21);
+  $('exitImmBtn').innerHTML = S('close', 16) + '<span style="margin-left:4px">退出全屏</span>';
+
+  /* 路线抽屉顶部：模式切换 + 横屏 */
+  var rTools = document.createElement('div'); rTools.id = 'routeTools';
+  rTools.innerHTML = '<div class="rtSeg"><button id="rtOneTake">' + S('video', 17) + '<span>一镜到底</span></button><button id="rtPhoto">' + S('photo', 17) + '<span>高清实景图</span></button></div><button id="rtRotate" class="rtRotate">' + S('rotate', 17) + '<span>横屏</span></button>';
+  $('routeSheet').insertBefore(rTools, $('routeBody'));
+  function syncRT(){ $('rtOneTake').classList.toggle('on', otMode); $('rtPhoto').classList.toggle('on', !otMode); }
+  $('rtOneTake').addEventListener('click', function(){ closeRoutes(); if(!(otMode && videoOn)) playRoute(otIndex >= 0 ? otIndex : 0); });
+  $('rtPhoto').addEventListener('click', function(){ closeRoutes(); if(otMode || videoOn) enterPhotoMode(); });
+  $('rtRotate').addEventListener('click', function(){ closeRoutes(); $('btnRotate').click(); });
+  var _renderRoutes = renderRoutes; renderRoutes = function(){ _renderRoutes(); syncRT(); };
+
+  /* 播控细线图标 */
+  $('tbPrev').innerHTML = S('prev', 22);
+  $('tbReplay').innerHTML = S('replay', 21);
+  $('tbNext').innerHTML = S('next', 22);
+  updateTourBtn = function(){ $('tbPlay').innerHTML = S(tourPlaying ? 'pause' : 'play', 20); };
+  updateTourBtn();
+
+  /* 一镜到底标题：01/08 · … */
+  var _prt = null;
+  (function(){
+    var tag = $('vRouteTag');
+    function fmt(){ var m = /^一镜到底 (\d+)\/(\d+) · (.*)$/.exec(tag.textContent); if(m){ var s = pad(+m[1]) + '/' + pad(+m[2]) + ' · ' + m[3]; if(tag.textContent !== s) tag.textContent = s; } }
+    new MutationObserver(fmt).observe(tag, { childList:true, characterData:true, subtree:true }); fmt();
+  })();
+
+  /* 底部 5 等分 Tab Bar */
+  var lb = $('lifeBar');
+  var tabs = [['btnRoutes','route','路线'], ['btnCommunity','act','活动'], ['btnMerchant','biz','招商'], ['btnPrice','price','房价']];
+  tabs.forEach(function(t){ $(t[0]).innerHTML = S(t[1], 22) + '<span>' + t[2] + '</span>'; });
+  var asBtn = document.createElement('button'); asBtn.className = 'lifeBtn'; asBtn.id = 'btnAssistant'; asBtn.innerHTML = S('asst', 22) + '<span>小助手</span>';
+  lb.appendChild(asBtn);
+  function syncTabs(){
+    var life = $('lifeSheet').classList.contains('on'), pane = life ? (($('lifeSheet').querySelector('.glassTabs button.on') || {}).getAttribute ? $('lifeSheet').querySelector('.glassTabs button.on').getAttribute('data-pane') : '') : '';
+    $('btnRoutes').classList.toggle('on', $('routeSheet').classList.contains('on') || $('mapSheet').classList.contains('on'));
+    $('btnCommunity').classList.toggle('on', pane === 'community');
+    $('btnMerchant').classList.toggle('on', pane === 'merchant');
+    $('btnPrice').classList.toggle('on', pane === 'price');
+    asBtn.classList.toggle('on', $('asstSheet').classList.contains('on'));
+  }
+
+  /* 开场封面 */
+  var ew = $('enterWrap');
+  var cover = document.createElement('div'); cover.className = 'lxCover';
+  cover.innerHTML = '<div class="lxCoverT">HANDORA · <b>汉朵拉</b></div><div class="lxCoverS">老挝万象 · 华侨共创社区</div><div class="lxCoverLine"></div>';
+  ew.insertBefore(cover, ew.firstChild);
+  $('enterBtn').innerHTML = '<span>开启实景导览</span>' + S('arrow', 18);
+
+  /* 轻点画面隐藏 / 呼出控件 */
+  function anyDrawer(){ return ['routeSheet','lifeSheet','mapSheet','asstSheet'].some(function(id){ return $(id).classList.contains('on'); }) || $('qrCard').classList.contains('on') || $('imgViewer').classList.contains('on'); }
+  var pendTap = null;
+  function toggleChrome(){ if(!started || document.body.classList.contains('prestart') || anyDrawer()) return; document.body.classList.toggle('lxOff'); }
+  function scheduleToggle(){ clearTimeout(pendTap); pendTap = setTimeout(function(){ pendTap = null; toggleChrome(); }, 300); }
+  stage.addEventListener('pointerup', function(e){
+    if(videoOn || !started) return;
+    if(e.target.closest && e.target.closest('button, a, #mapSheet, #crumbs')) return;
+    if(moved) return;
+    var now = Date.now();
+    if(pendTap && now - lastTapRecord < 320){ clearTimeout(pendTap); pendTap = null; return; } // 双击复位，不切换控件
+    lastTapRecord = now; scheduleToggle();
+  });
+  var lastTapRecord = 0;
+  // 视频画面：轻点 = 隐藏/呼出控件（左右滑动仍可拖动进度）
+  videoWrap.addEventListener('pointerup', function(e){
+    if(!videoOn) return;
+    if(e.target.closest && e.target.closest('#vctl, #tools, #exitImmBtn')) return;
+    toggleChrome();
+  }, true);
+  // 原 swEnd 在未滑动时会切换播放/暂停；改为不切换，交给上面的轻点逻辑
+
+  /* ===== 扫码分享 ===== */
+  var mask = document.createElement('div'); mask.id = 'qrMask';
+  var card = document.createElement('div'); card.id = 'qrCard'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', '扫码实景漫游');
+  card.innerHTML = '<button id="qrClose" aria-label="关闭">' + S('close', 18) + '</button><div class="qrTitle">扫码实景漫游 · 汉朵拉</div><div class="qrSign">汉朵拉小助手 · Handora</div><div id="qrBox"></div><div id="qrUrl"></div><button id="qrCopy">一键复制链接</button><div id="qrToast">已复制链接</div>';
+  stage.appendChild(mask); stage.appendChild(card);
+  function openQR(){
+    var url = location.origin + location.pathname.replace(/index\.html$/, '') + '?src=qr';
+    try{ $('qrBox').innerHTML = QRGen.toSVG(url, 4); }catch(e){ $('qrBox').textContent = '二维码生成失败'; }
+    $('qrUrl').textContent = url;
+    mask.classList.add('on'); card.classList.add('on');
+  }
+  function closeQR(){ mask.classList.remove('on'); card.classList.remove('on'); }
+  qr.addEventListener('click', function(e){ e.stopPropagation(); openQR(); });
+  $('qrClose').addEventListener('click', closeQR); mask.addEventListener('click', closeQR);
+  $('qrCopy').addEventListener('click', function(){
+    var url = location.origin + location.pathname.replace(/index\.html$/, '') + '?src=qr';
+    function done(){ var t = $('qrToast'); t.classList.add('on'); setTimeout(function(){ t.classList.remove('on'); }, 1600); }
+    function fallback(){ var ta = document.createElement('textarea'); ta.value = url; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(_){} document.body.removeChild(ta); done(); }
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done, fallback); } else fallback();
+  });
+
+  /* ===== 汉朵拉小助手 ===== */
+  var am = document.createElement('div'); am.id = 'asstMask';
+  var sh = document.createElement('div'); sh.id = 'asstSheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', '汉朵拉小助手');
+  sh.innerHTML = '<div class="asHead"><div><div class="asTitle">汉朵拉小助手 · Handora</div><div class="asSub">7×24 在线咨询与意见反馈</div></div><button id="asstClose" aria-label="关闭">' + S('close', 18) + '</button></div>' +
+    '<div id="asstLog"></div>' +
+    '<div class="asQuick"><button data-q="price">查房型与月租报价</button><button data-q="merchant">商家如何挂广告/入驻</button><button data-q="activity">近期有哪些社区活动</button><button data-q="location">社区位置与预约看房</button></div>' +
+    '<form class="asInput" id="asstForm"><input id="asstText" type="text" autocomplete="off" placeholder="输入问题，或留下意见 / 微信号 / 手机号"><button id="asstSend" type="submit">发送</button></form>';
+  stage.appendChild(am); stage.appendChild(sh);
+  var RAW = function(){ return W.raw || {}; };
+  function link(pane, text){ return '<button class="asLink" data-open="' + pane + '">' + text + ' ›</button>'; }
+  function priceAnswer(){
+    var rp = RAW().roomPricing, out = [];
+    if(rp && rp.zones){ rp.zones.forEach(function(z){
+      var parts = [];
+      if(z.dailyRange) parts.push('日租 ' + z.dailyRange);
+      if(z.monthlyRange) parts.push('月租 ' + z.monthlyRange);
+      if(z.annualNote) parts.push(z.annualNote);
+      var s = (z.name || (z.zone + ' 区')) + '：' + parts.join('，');
+      if(z.office) s += '；' + (z.office.name || z.office.roomNo) + ' ' + z.office.price + (z.office.payment ? '（' + z.office.payment + '）' : '');
+      out.push('· ' + s);
+    }); if(rp.disclaimer) out.push(rp.disclaimer + '。'); }
+    else out = ['· A 区：日租 ¥108–¥198/天，月租 ¥1,880–¥4,280/月；A13 办公室 ¥2,600/月（年付）', '· B 区：月租 ¥2,200–¥4,200/月；B03 年租 ¥1,600/月'];
+    out.push('推荐：短期考察可选 A 区日租；长期居住推荐 A 区月租；团队驻点办公可看 B 区商务空间。');
+    return { text: '汉朵拉房型与参考租金：\n' + out.join('\n'), pane: 'price', linkText: '查看完整房型价格' };
+  }
+  function merchantAnswer(){
+    var m = RAW().merchantRecruitment || {};
+    var dirs = (m.directions || []).map(function(d){ return d.title; }).filter(Boolean).join('、') || '餐饮咖啡、跨境商贸与在地服务、文创与活动共创品牌、联合办公及配套商户';
+    var adv = (m.advantages || []).slice(0, 3).map(function(a){ return '· ' + a; }).join('\n');
+    var steps = m.guide && m.guide.steps ? '\n入驻流程：' + m.guide.steps.join(' → ') : '';
+    return { text: (m.subtitle || '汉朵拉 · 首家华侨共创孵化社区') + '\n支持入驻及合作商家直接在本平台挂品牌广告、展示主推产品与专属优惠，直达社区住户与华侨创业客流。\n平台提供「平台广告位 / 产品展示位」。\n合作方向：' + dirs + (adv ? '\n' + adv : '') + steps, pane: 'merchant', linkText: '查看招揽商家详情' };
+  }
+  function activityAnswer(){
+    var ca = RAW().communityActivities || {};
+    var ps = ca.programs || [];
+    var lines = ps.length ? ps.map(function(p){ return '· ' + p.title + (p.summary ? '：' + p.summary : ''); }) : ['· 周三项目路演日', '· 周五圈层连接夜', '· 聚餐与创业交流'];
+    return { text: (ca.intro ? ca.intro + '\n' : '') + '近期社区活动：\n' + lines.join('\n'), pane: 'community', linkText: '查看社区活动' };
+  }
+  function locationAnswer(){
+    return { text: '汉朵拉位于老挝万象 13 号公路 · XHCQ+73, Vientiane。欢迎提前预约到店看房，社区接待会带您实地参观房型、大庭院与门廊活动区。您也可以直接留下微信号或手机号，我们会尽快与您联系。', map: true };
+  }
+  function contactAnswer(){ return { text: '欢迎预约到店看房或洽谈合作。您可以直接在下方留下微信号或手机号，汉朵拉团队会尽快与您联系。' }; }
+  function feedbackAnswer(){ return { text: '已记录您的反馈/需求，汉朵拉团队会尽快跟进' }; }
+  function saveFeedback(text, kind){
+    try{ var k = 'handora_assistant_feedback', arr = JSON.parse(localStorage.getItem(k) || '[]'); arr.push({ time: new Date().toISOString(), kind: kind, text: text, url: location.href }); localStorage.setItem(k, JSON.stringify(arr)); }catch(_){}
+    if(HANDORA_ASSISTANT_API){ try{ fetch(HANDORA_ASSISTANT_API, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ text: text, kind: kind }) }).catch(function(){}); }catch(_){} }
+  }
+  function answer(q, topic){
+    if(topic === 'price') return priceAnswer();
+    if(topic === 'merchant') return merchantAnswer();
+    if(topic === 'activity') return activityAnswer();
+    if(topic === 'location') return locationAnswer();
+    var t = q || '';
+    if(/[a-z]/i.test(t) && !/[\u4e00-\u9fff]/.test(t)){
+      var en = t.toLowerCase(), map = [];
+      if(/feedback|suggest|complain|opinion/.test(en)) map.push('反馈');
+      if(/wechat|whatsapp|phone|contact me|@|\d{6,}/.test(en)) map.push('微信');
+      if(/price|rate|rent|monthly|daily|room|office|zone|cost|how much/.test(en)) map.push('房价');
+      if(/merchant|partner|advert|ad |ads|showcase|product|join|business|shop|brand/.test(en)) map.push('招商');
+      if(/event|dinner|salon|pitch|networking|activit/.test(en)) map.push('活动');
+      if(/location|address|where|direction|map|visit|viewing|book|appointment|navigat/.test(en)) map.push('位置');
+      if(/contact|support|help/.test(en)) map.push('联系');
+      if(map.length) t = t + ' ' + map.join(' ');
+    }
+    var contact = /(1\d{10})|(\+?\d[\d\s-]{7,}\d)|微信|wechat|wx[:：]|vx[:：]|电话|手机号/i.test(t);
+    if(/反馈|建议|投诉|意见/.test(t)){ saveFeedback(t, 'feedback'); return feedbackAnswer(); }
+    if(contact){ saveFeedback(t, 'contact'); return feedbackAnswer(); }
+    if(/房价|月租|日租|租金|价格|房租|A ?区|B ?区|办公室|房型|年租|多少钱/i.test(t)) return priceAnswer();
+    if(/招商|入驻|广告|产品展示|商家|合作|品牌/.test(t)) return merchantAnswer();
+    if(/活动|聚餐|沙龙|路演|圈层|交流/.test(t)) return activityAnswer();
+    if(/位置|地址|在哪|怎么去|导航|预约|看房|路线|交通/.test(t)) return locationAnswer();
+    if(/联系|客服|咨询/.test(t)) return contactAnswer();
+    saveFeedback(t, 'question');
+    return { text: '感谢您的提问，已记录您的需求，汉朵拉团队会尽快跟进。您也可以点击上方快捷咨询，了解房型报价、商家入驻、社区活动与位置预约。' };
+  }
+  var log = $('asstLog'), greeted = false;
+  function push(cls, html){ var d = document.createElement('div'); d.className = 'asMsg ' + cls; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+  function botReply(a){
+    var html = esc(a.text).replace(/\n/g, '\n');
+    if(a.pane) html += '\n' + link(a.pane, a.linkText);
+    if(a.map) html += '\n<a class="asLink asMap" href="' + HANDORA_MAP_URL + '" target="_blank" rel="noopener noreferrer">一键打开 Google 地图导航 ›</a>';
+    push('bot', html);
+  }
+  function greet(){ if(greeted) return; greeted = true; push('bot', '您好，我是汉朵拉小助手。可以帮您查询房型报价、商家入驻与广告位、社区活动和位置预约；也欢迎留下意见或联系方式。'); }
+  log.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.asLink[data-open]'); if(!b) return; var pane = b.getAttribute('data-open'); closeAsst(); openLife(pane, pane === 'price' ? priceKeyForNode(currentId) : (pane === 'community' ? currentId : undefined)); });
+  Array.prototype.forEach.call(sh.querySelectorAll('.asQuick button'), function(b){ b.addEventListener('click', function(){ push('me', esc(b.textContent)); botReply(answer('', b.getAttribute('data-q'))); }); });
+  $('asstForm').addEventListener('submit', function(e){ e.preventDefault(); var v = $('asstText').value.trim(); if(!v) return; $('asstText').value = ''; push('me', esc(v)); botReply(answer(v)); });
+  function openAsst(){ greet(); am.classList.add('on'); sh.classList.add('on'); }
+  function closeAsst(){ am.classList.remove('on'); sh.classList.remove('on'); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+  asBtn.addEventListener('click', openAsst);
+  $('asstClose').addEventListener('click', closeAsst); am.addEventListener('click', closeAsst);
+
+  ['routeSheet','lifeSheet','mapSheet','asstSheet','qrCard'].forEach(function(id){
+    new MutationObserver(syncTabs).observe($(id), { attributes:true, attributeFilter:['class'] });
+  });
+  new MutationObserver(syncTabs).observe($('lifeSheet').querySelector('.glassTabs'), { attributes:true, subtree:true, attributeFilter:['class'] });
+  ['asstSheet','qrCard'].forEach(function(id){
+    var el = $(id), was = el.classList.contains('on');
+    new MutationObserver(function(){ var now = el.classList.contains('on'); if(now && !was) drawerOpened(); if(!now && was) drawerClosed(); was = now; }).observe(el, { attributes:true, attributeFilter:['class'] });
+  });
+  syncTabs();
+})();
+
+
+
+/* ===== 中英双语一键切换 ===== */
+var LANG_DICT = {"汉朵拉": "Handora", "老挝万象 · 华侨共创社区": "Vientiane, Laos · Overseas Chinese Co-creation Community", "开启实景导览": "Start Virtual Tour", "路线": "Routes", "活动": "Events", "招商": "Partners", "房价": "Rates", "小助手": "Assistant", "地图导航": "Map navigation", "扫码分享": "Scan to share", "全屏": "Fullscreen", "退出全屏": "Exit fullscreen", "一键横屏": "Landscape", "一镜到底": "One-Take", "高清实景图": "HD Photos", "横屏": "Landscape", "关闭": "Close", "二维码": "QR code", "二维码生成失败": "Could not generate QR code", "正在缓冲下一段…": "Buffering next segment…", "全程导览已看完": "Tour Complete", "再看一遍": "Replay Tour", "查看房价": "Room Rates", "咨询小助手": "Ask Assistant", "汉朵拉小助手 · Handora": "Handora Assistant · Handora", "扫码实景漫游 · 汉朵拉": "Scan to Explore · Handora", "扫码实景漫游": "Scan to Explore", "一键复制链接": "Copy Link", "已复制链接": "Link copied", "点击继续播放": "Tap to Continue", "跳过 ›": "Skip ›", "播放/暂停": "Play/Pause", "暂停或继续": "Pause or play", "上一站": "Previous", "下一站": "Next", "重播当前": "Replay", "单指左右滑动环顾 · 双指放大 · 双击复位": "Swipe to look around · Pinch to zoom · Double-tap to reset", "双指放大查看细节 · 双击复位": "Pinch to zoom · Double-tap to reset", "从大门出发，跟着箭头一步步走进汉朵拉": "Start at the gate and follow the arrows into Handora", "全程导览结束 · 可点「重播」从头再看": "Tour complete · tap Replay to watch again", "已暂停 · 可拖动或双指放大看细节": "Paused · drag or pinch to explore details", "秒后自动前往：": "s until next: ", "秒后自动连播下一条": "s until the next route", "全部一镜到底路线已播完": "All one-take routes finished", "▶ 连播下一条：": "▶ Next route: ", "」播放完毕": "” finished", "一镜到底路线": "One-Take Routes", "路线地图": "Route Map", "看社区活动": "Community Events", "招揽商家": "Partners", "社区活动": "Community Events", "当前位置": "You are here", "起点": "Start", "前往 ": "Go to ", "漫游数据暂时无法加载": "Tour data could not be loaded", "内容过长": "Content too long", "社区活动 · 有人气": "Community Events · Lively", "社区活动与生活氛围": "Community Events & Atmosphere", "房型与价格": "Room Rates", "房型与参考租金": "Room Types & Reference Rates", "商家入驻 · 共创合作": "Partner & Merchant Showcase", "招揽商家 · 共创招募": "Partner & Merchant Showcase", "老挝万象汉朵拉「首家华侨共创孵化社区」商家入驻与共创招募": "Handora Vientiane · Merchant Partnership & Co-creation", "平台广告位": "Ad Placement", "产品展示位": "Product Showcase", "品牌 LOGO": "Brand Logo", "主推产品 · 专属优惠": "Featured Products · Exclusive Offers", "展示位示意 · 直达住户与创业客流": "Showcase preview · Reaches residents & founders", "了解 ›": "Learn ›", "支持入驻及合作商家直接在本平台挂品牌广告、展示主推产品与专属优惠，直达社区住户与华侨创业客流": "Partner and resident merchants can place brand ads and showcase featured products and exclusive offers directly on this platform, reaching community residents and overseas Chinese founders.", "支持入驻及合作商家直接在本平台挂品牌广告、展示主推产品与专属优惠，直达社区住户与华侨创业客流。": "Partner and resident merchants can place brand ads and showcase featured products and exclusive offers directly on this platform, reaching community residents and overseas Chinese founders.", "平台提供「平台广告位 / 产品展示位」。": "The platform offers Ad Placements and Product Showcases.", "合作方向：": "Partnership areas: ", "入驻流程：": "Onboarding steps: ", "合作亮点": "Highlights", "入驻洽谈指引": "How to Partner", "大庭院与门廊活动区": "Main courtyard & porch activity area", "汉朵拉 · 首家华侨共创孵化社区": "Handora · The first overseas Chinese co-creation incubation community", "餐饮咖啡": "Dining & Coffee", "跨境商贸与在地服务": "Cross-border Trade & Local Services", "文创与活动共创品牌": "Culture, Creative & Event Brands", "联合办公及配套商户": "Co-working & Supporting Businesses", "咖啡、轻食、茶饮等日常餐饮品牌，服务住户、来访考察团队与活动人群。": "Coffee, light meals, tea and everyday dining brands serving residents, visiting teams and event guests.", "跨境贸易、在地生活服务及企业服务类商户，连接社区里的创业者与企业需求。": "Cross-border trade, local lifestyle and business service merchants connecting founders and companies in the community.", "文创、内容、活动策划与生活方式品牌，可参与社区路演、圈层交流与主题活动。": "Creative, content, event planning and lifestyle brands that can join community pitch days, networking evenings and themed events.", "联合办公、工作室及配套服务商户，与社区办公、会客和项目交流空间形成互补。": "Co-working, studio and supporting service businesses that complement the community's office, meeting and project spaces.", "线下真实空间：大庭院、门廊、共享茶台与会议室，可承接聚餐、路演和圈层活动。": "Real offline spaces: main courtyard, porch, shared tea table and meeting room for dinners, pitch days and networking events.", "稳定社区客流：短期考察、长期驻扎的住户与团队，加上来访的投资人和企业团队。": "Steady community traffic: short-stay visitors, long-term residents and teams, plus visiting investors and companies.", "高频社区活动：周三项目路演日、周五圈层连接夜，以及不定期聚餐、创业交流和项目分享。": "Frequent community events: Wednesday Pitch Day, Friday Networking Night, plus occasional dinners, founder meetups and project sharing.", "共创连接：社区围绕资源匹配、项目撮合与圈层运营，帮助入驻商家接触潜在客户与合作伙伴。": "Co-creation connections: resource matching, project brokerage and community networking help merchants meet potential clients and partners.", "预约到店考察，实地看大庭院与门廊等活动区域": "Book an on-site visit to see the courtyard, porch and event areas", "说明经营方向、合作形式与空间需求": "Share your business focus, partnership model and space needs", "与社区招商运营团队沟通空间点位与合作方案": "Discuss locations and partnership plans with the community partnerships team", "确认合作内容后按约定办理入驻": "Confirm terms and complete onboarding as agreed", "欢迎预约到店考察或联系社区招商运营团队洽谈具体合作方案与空间点位。": "Book an on-site visit or contact the community partnerships team to discuss plans and locations.", "入驻方式与合作细节请以汉朵拉社区现场说明为准。": "Partnership details are subject to on-site confirmation by the Handora community.", "共创沙龙场地合作": "Co-creation salon venue partnership", "数字游民办公配套": "Digital nomad office services", "文创与生活服务": "Creative & lifestyle services", "特色餐饮 / 咖啡茶饮": "Dining / Coffee & Tea", "为住户与访客提供日常餐饮、咖啡与茶饮。": "Everyday dining, coffee and tea for residents and visitors.", "办公、打印、网络与商务服务等配套。": "Office, printing, internet and business services.", "文创产品、生活便利与本地体验服务。": "Creative goods, daily conveniences and local experiences.", "沙龙、路演、分享会等场地与活动合作。": "Venue and event partnerships for salons, pitch days and talks.", "共创空间：大庭院、门廊、会客厅、整木茶室可用于活动与展示": "Co-creation spaces: courtyard, porch, lounge and solid-wood tearoom for events and showcases", "共享客流：入住创业者、来访团队与社区活动人群": "Shared traffic: resident founders, visiting teams and event guests", "社区活动联动：周三项目路演日、周五圈层连接夜等固定活动": "Linked community events: Wednesday Pitch Day, Friday Networking Night and more", "汉朵拉不只是住处，也是在万象认识新朋友、聊项目、找伙伴的线下社区。": "Handora is more than a place to stay: it is an offline community in Vientiane to meet people, discuss projects and find partners.", "庭院夜聚晚餐": "Courtyard Evening Dinner", "前院廊下交流": "Front Porch Conversations", "聚餐": "Dinner", "聚餐与交流": "Dinners & Meetups", "共创交流": "Co-creation", "日常氛围": "Daily Life", "路演": "Pitch", "圈层交流": "Networking", "兴趣小组": "Interest Groups", "聚餐分享": "Dinner & Sharing", "晚上大家围坐在庭院长桌边吃饭聊天，来访者、驻点团队和投资人都能借聚餐认识彼此。": "In the evening everyone gathers around the long courtyard table; visitors, resident teams and investors get to know each other over dinner.", "社区不定期组织聚餐、创业交流和项目分享，庭院夜色里一桌热菜，就是最自然的认识方式。": "The community hosts occasional dinners, founder meetups and project sharing; a table of warm dishes under the courtyard lights is the most natural way to meet.", "白天在前院廊下坐下来喝茶聊天，住户和来访者在轻松的环境里交换信息和想法。": "By day, residents and visitors sit under the front porch with tea, exchanging news and ideas in a relaxed setting.", "前院廊下是社区日常交流的角落，适合约见伙伴、聊项目。": "The front porch is the community's everyday meeting corner, ideal for meeting partners and discussing projects.", "周三项目路演日": "Wednesday Pitch Day", "周五圈层连接夜": "Friday Networking Night", "运动与兴趣小组": "Sports & Interest Groups", "聚餐与创业交流": "Dinners & Founder Meetups", "提交 BP、团队与合作需求，平台基础筛选、打磨表达，定向邀请投资人、企业主、渠道方或潜在合伙人。不承诺融资成功。": "Submit your BP, team and partnership needs; the platform screens and refines your pitch, then invites relevant investors, business owners, channel partners or potential partners. Funding is not guaranteed.", "提交 BP、团队与合作需求，平台基础筛选，打磨表达，定向邀请投资人、企业主、渠道方或潜在合伙人。": "Submit your BP, team and partnership needs; the platform screens and refines your pitch, then invites relevant investors, business owners, channel partners or potential partners.", "围绕跨境贸易、工程建设、餐饮、文旅、招聘、项目投资等主题，30 秒简洁介绍 + 定向匹配桌 + 自由交流，会后经同意发起连接。": "Themes include cross-border trade, construction, dining, tourism, recruitment and project investment: 30-second intros, matched tables and open networking, with connections made afterwards by consent.", "明确主题，30 秒简洁介绍 + 定向匹配桌 + 自由交流，会后经同意发起连接。": "Clear themes, 30-second intros, matched tables and open networking, with connections made afterwards by consent.", "掼蛋、拳击、羽毛球等小组，方便住户按兴趣参加。": "Card games, boxing, badminton and other groups residents can join by interest.", "掼蛋小组 · 拳击小组 · 羽毛球小组。社区不定期组织聚餐、创业交流和项目分享，来访者、驻点团队和投资人都可以借此认识彼此。": "Card game, boxing and badminton groups. The community hosts occasional dinners, founder meetups and project sharing where visitors, resident teams and investors meet.", "社区不定期组织聚餐、创业交流和项目分享，来访者、驻点团队和投资人都可以借此认识彼此。": "The community hosts occasional dinners, founder meetups and project sharing where visitors, resident teams and investors meet.", "固定社区活动": "Regular Community Events", "兴趣小组与交流": "Interest Groups & Meetups", "社区生活": "Community Life", "会员": "Membership", "双会员圈层": "Dual Membership Circles", "精英会 · 私董会（审核制）": "Elite Club · Private Board (by review)", "免费配套": "Free Amenities", "配套服务": "Amenities", "共享茶台：免费使用，可容纳约 20 人\n小型会议室：免费使用，约 10 人，需预约\n电动车：每天可免费使用最多 2 小时\n公共洗衣机：原则上每周可免费使用最多 3 次\n长住房保洁：原则上每周 2 次基础保洁\n长住房床品：原则上每 10 天更换 1 次": "Shared tea table: free, seats about 20\nSmall meeting room: free, about 10 people, booking required\nE-bike: up to 2 free hours per day\nShared washing machine: generally up to 3 free uses per week\nLong-stay cleaning: generally basic cleaning twice a week\nLong-stay linens: generally changed every 10 days", "A 区 · 共享住宿": "Zone A · Shared Accommodation", "B 区 · 办公与活动": "Zone B · Office & Events", "A 区": "Zone A", "B 区": "Zone B", "A13 办公室／商铺": "A13 Office / Shop", "A13 办公室": "A13 Office", "B03 年租 ¥1,600/月": "B03 annual lease ¥1,600/month", "B03 年租": "B03 annual lease", "大床、双床、带院和阳台房可选，另设办公及商铺空间，适合短期考察和个人长住。": "King, twin, courtyard and balcony rooms, plus office and shop space; suited to short visits and long stays.", "可用于办公、会客和项目交流，也提供长期住宿及商务空间，适合团队驻点。": "For offices, meetings and project discussions, with long-term accommodation and business space for resident teams.", "可用于办公、会客或开设小型工作室。": "Can be used as an office, meeting space or small studio.", "具体房型与实时空房以现场确认为准": "Room types and availability are subject to on-site confirmation", "季租、半年租及年租栏均为相应租期的每月租金。": "Quarterly, half-year and annual columns show the monthly rent for that lease length.", "最终价格、押金、水电与清洁等费用以签署的入住或租赁确认单为准。": "Final prices, deposits, utilities and cleaning fees follow the signed stay or lease confirmation.", "1.8米大床房": "1.8 m King Room", "1.5米大床房": "1.5 m King Room", "1.2米双床房": "1.2 m Twin Room", "1.5米豪华双床房": "1.5 m Deluxe Twin Room", "公卫双人标间": "Twin Room with Shared Bath", "豪华商务办公套房": "Deluxe Business Office Suite", "长期驻扎房": "Long-stay Room", "长期商务空间": "Long-term Business Space", "长期住宿房": "Long-stay Room", "长期住宿/办公空间": "Long-stay / Office Space", "矿业办公室": "Mining Office", "商务空间": "Business Space", "商务房": "Business Room", "精品客房": "Boutique Room", "通风便利": "Well ventilated", "带独立小院": "Private small courtyard", "后排": "Back row", "一楼后排": "Ground floor, back", "二楼通风好": "Upstairs, well ventilated", "二楼带阳台": "Upstairs with balcony", "二楼，超大空间": "Upstairs, extra spacious", "前排": "Front row", "一楼前排": "Ground floor, front", "一楼前台区域": "Ground floor, reception area", "二楼观景": "Upstairs view", "一楼公区": "Ground floor common area", "日租": "Daily", "月租": "Monthly", "年租": "Annual", "年付": "annual payment", "参考价": "Ref.", "双床": "Twin", "大床": "King", "查看办公价格": "View office rates", "查看房型价格": "View room rates", "查看完整房型价格": "View full room rates", "查看招揽商家详情": "View partner & merchant details", "查看社区活动": "View community events", "房型价格": "Room Rates", "站在街边，正面看清白色围墙上的「汉朵拉」绿色招牌，今天的参观从这里开始。": "Standing by the street, the green “Handora” sign on the white wall is clearly visible. Today’s tour starts here.", "回到大门": "Back to Gate", "返回上一站": "Previous Stop", "7×24 在线咨询与意见反馈": "24/7 enquiries & feedback", "查房型与月租报价": "Room types & monthly rates", "商家如何挂广告/入驻": "How merchants advertise / join", "近期有哪些社区活动": "Upcoming community events", "社区位置与预约看房": "Location & viewing booking", "输入问题，或留下意见 / 微信号 / 手机号": "Ask a question, or leave feedback / WeChat / phone", "发送": "Send", "您好，我是汉朵拉小助手。可以帮您查询房型报价、商家入驻与广告位、社区活动和位置预约；也欢迎留下意见或联系方式。": "Hello, I'm the Handora Assistant. I can help with room rates, merchant onboarding and ad placements, community events, and location or viewing bookings. Feedback and contact details are welcome too.", "已记录您的反馈/需求，汉朵拉团队会尽快跟进": "Your feedback/request has been recorded. The Handora team will follow up soon.", "感谢您的提问，已记录您的需求，汉朵拉团队会尽快跟进。您也可以点击上方快捷咨询，了解房型报价、商家入驻、社区活动与位置预约。": "Thanks for your question. Your request has been recorded and the Handora team will follow up soon. You can also tap the quick questions above for rates, merchant onboarding, events and location.", "欢迎预约到店看房或洽谈合作。您可以直接在下方留下微信号或手机号，汉朵拉团队会尽快与您联系。": "You are welcome to book a viewing or discuss a partnership. Leave your WeChat or phone number below and the Handora team will contact you soon.", "汉朵拉房型与参考租金：": "Handora room types & reference rates:", "推荐：短期考察可选 A 区日租；长期居住推荐 A 区月租；团队驻点办公可看 B 区商务空间。": "Recommendation: Zone A daily rates for short visits; Zone A monthly rates for longer stays; Zone B business spaces for resident teams.", "近期社区活动：": "Upcoming community events:", "汉朵拉位于老挝万象 13 号公路 · XHCQ+73, Vientiane。欢迎提前预约到店看房，社区接待会带您实地参观房型、大庭院与门廊活动区。您也可以直接留下微信号或手机号，我们会尽快与您联系。": "Handora is on Road 13, Vientiane, Laos · XHCQ+73, Vientiane. Book a viewing in advance and our reception team will show you the rooms, main courtyard and porch event area. You may also leave your WeChat or phone number and we will contact you soon.", "一键打开 Google 地图导航 ›": "Open in Google Maps ›", "具体房型与实时空房以现场确认为准。": "Room types and availability are subject to on-site confirmation."};
+var LANG_NODES = {"01_gate_sign": ["Gate Sign", "Handora Gate"], "02_main_gate": ["Community Entrance", "Entrance & Main Building"], "03_bougainvillea_path": ["Bougainvillea Path", "Bougainvillea Flower Path"], "04_bougainvillea_bike": ["Bougainvillea Bicycle Corner", "Bougainvillea & Vintage Bicycle Corner"], "05_courtyard_shade": ["Courtyard · Shaded Seating", "Shaded Seating in the Main Courtyard"], "06_porch_lounge": ["Porch Lounge", "Porch Lounge & White Canopy"], "07_honor_lounge": ["Ground-floor Lounge · Hall of Honors", "Ground-floor Lounge"], "08_tearoom": ["Solid-wood Tearoom", "Solid-wood Tearoom"], "09_second_floor_balcony": ["Upstairs Balcony & Green-window Corridor", "Upstairs Balcony & Green-window Corridor"], "10_overlook_bougainvillea": ["Upstairs View of Bougainvillea", "Upstairs View of Bougainvillea"], "11_king_room": ["King Room", "King Room"], "12_room23": ["Room 23 · Twin Beds & Balcony", "Room 23 Twin Beds & Balcony"], "13_bathroom": ["Patterned-tile Bathroom", "Patterned-tile Bathroom"]};
+var LANG_HOTS = {"走近社区正门": "Walk to the community entrance", "穿过白色院门，走进前院": "Through the white gate into the front yard", "返回大门招牌": "Back to the gate sign", "沿白墙走进三角梅小径": "Follow the white wall into the bougainvillea path", "返回社区正门": "Back to the entrance", "前往大庭院树荫座区": "To the shaded courtyard seating", "返回三角梅小径": "Back to the bougainvillea path", "转进门廊卡座": "Turn into the porch lounge", "返回三角梅单车角": "Back to the bicycle corner", "步入一楼会客厅与荣誉展厅": "Enter the lounge & Hall of Honors", "返回大庭院·树荫座区": "Back to the shaded courtyard", "前往整木茶室": "To the solid-wood tearoom", "返回门廊卡座": "Back to the porch lounge", "沿楼梯上到二楼阳台": "Up the stairs to the upstairs balcony", "返回一楼会客厅·荣誉展厅": "Back to the lounge & Hall of Honors", "走到阳台外沿，俯瞰三角梅": "To the balcony edge, view the bougainvillea", "返回整木茶室": "Back to the tearoom", "由二楼走廊进入大床房": "Through the upstairs corridor to the king room", "返回二楼阳台与绿窗走廊": "Back to the balcony & corridor", "前往23号房双床与阳台": "To Room 23 twin beds & balcony", "返回二楼俯瞰三角梅": "Back to the upstairs view", "步入花砖卫浴": "Enter the patterned-tile bathroom", "返回大床房": "Back to the king room", "结束参观，回到起点大门": "End of tour, back to the gate", "返回23号房·双床与阳台": "Back to Room 23"};
+var LANG_ROUTES = {"route_05_frontyard_bougainvillea": ["Front Yard → Bougainvillea Path → Arched Passage", "From the front yard with the vintage yellow car, one continuous shot follows the bougainvillea path through the arched passage to the side yard"], "route_06_courtyard_tour": ["Porch Lounge → Courtyard Lawn → Shaded Dining Area", "From the porch lounge, one continuous shot crosses the courtyard lawn to the shaded dining area"], "route_03_office_full": ["Office · Lounge · Hall of Honors", "Through the glass door, one continuous shot passes the Laos-flag sofa and meeting area, the large solid-wood desk and bookcases, to the honors wall"], "route_04_glass_office_tearoom": ["Reception Foyer → Glass Office → Solid-wood Tearoom", "From the reception foyer, one continuous shot passes the glass-partitioned office and meeting room into the solid-wood tearoom and on to the leather sofa corner"], "route_08_second_floor_lounge": ["Upstairs Lounge → Room Doors → Down the Wooden Stairs", "From the upstairs lounge and bookshelf corner, one continuous shot passes the upstairs room doors and goes down the wooden stairs"], "route_01_gate_to_king_room": ["Gate → Front Yard → Upstairs King Room → Patterned-tile Bathroom", "From outside the gate, one continuous shot crosses the front yard, climbs the wooden stairs into the upstairs king room and ends in the patterned-tile bathroom"], "route_02_gate_to_room23": ["Gate → Ground-floor Arched Corridor → Room 23 → Patterned-tile Bathroom", "From outside the gate, one continuous shot follows the ground-floor arched corridor along the white wall into Room 23 with twin beds and balcony, then the patterned-tile bathroom"], "route_07_porch_to_gate": ["Courtyard Porch → Lounge → Community Entrance", "From the courtyard porch, one continuous shot passes the lounge and returns to the community entrance gate"]};
+(function(){
+  var lang = 'zh';
+  try{ lang = localStorage.getItem('handora_lang') === 'en' ? 'en' : 'zh'; }catch(_){}
+  var origText = new WeakMap(), origAttr = new WeakMap();
+  var keys = Object.keys(LANG_DICT).sort(function(a,b){ return b.length - a.length; });
+  var nodeShort = {}, nodeTitle = {};
+  Object.keys(LANG_NODES).forEach(function(id){ });
+  function buildNodeMaps(){ try{ Object.keys(W.nodes || {}).forEach(function(id){ var n = W.nodes[id], e = LANG_NODES[id]; if(!e) return; if(n.shortTitle) nodeShort[n.shortTitle] = e[0]; if(n.title) nodeTitle[n.title] = e[1]; }); }catch(_){} }
+  function tr(zh){
+    if(!zh || !/[\u4e00-\u9fff]/.test(zh)) return zh;
+    var lead = zh.match(/^\s*/)[0], tail = zh.match(/\s*$/)[0], core = zh.trim();
+    if(LANG_DICT[core] != null) return lead + LANG_DICT[core] + tail;
+    var m;
+    if((m = /^(一镜到底 )?(\d+\/\d+) · (.+)$/.exec(core))){ var rt = null; try{ OT.forEach(function(r){ if(r.title === m[3] && LANG_ROUTES[r.id]) rt = LANG_ROUTES[r.id][0]; }); }catch(_){} if(rt) return lead + m[2] + ' · ' + rt + tail; }
+    if(nodeShort[core]) return lead + nodeShort[core] + tail;
+    if(nodeTitle[core]) return lead + nodeTitle[core] + tail;
+    if(LANG_HOTS[core]) return lead + LANG_HOTS[core] + tail;
+    var pre = core.match(/^[‹‹↩➜→←]\s*/); var body = pre ? core.slice(pre[0].length) : core;
+    if(nodeShort[body]) return lead + (pre ? pre[0] : '') + nodeShort[body] + tail;
+    if(LANG_HOTS[body]) return lead + (pre ? pre[0] : '') + LANG_HOTS[body] + tail;
+    var s = core;
+    try{ OT.forEach(function(r){ var e = LANG_ROUTES[r.id]; if(!e) return; if(r.title && s.indexOf(r.title) !== -1) s = s.split(r.title).join(e[0]); [r.summary, r.description].forEach(function(x){ if(x && s.indexOf(x) !== -1) s = s.split(x).join(e[1]); }); }); }catch(_){}
+    Object.keys(LANG_HOTS).sort(function(a,b){ return b.length-a.length; }).forEach(function(kk){ if(s.indexOf(kk) !== -1) s = s.split(kk).join(LANG_HOTS[kk]); });
+    Object.keys(nodeTitle).sort(function(a,b){ return b.length-a.length; }).forEach(function(kk){ if(s.indexOf(kk) !== -1) s = s.split(kk).join(nodeTitle[kk]); });
+    Object.keys(nodeShort).sort(function(a,b){ return b.length-a.length; }).forEach(function(kk){ if(s.indexOf(kk) !== -1) s = s.split(kk).join(nodeShort[kk]); });
+    for(var i=0;i<keys.length;i++){ if(s.indexOf(keys[i]) !== -1) s = s.split(keys[i]).join(LANG_DICT[keys[i]]); }
+    Object.keys(LANG_ROUTES).forEach(function(id){ });
+    try{ OT.forEach(function(r){ var e = LANG_ROUTES[r.id]; if(!e) return; if(r.title && s.indexOf(r.title) !== -1) s = s.split(r.title).join(e[0]); [r.summary, r.description].forEach(function(x){ if(x && s.indexOf(x) !== -1) s = s.split(x).join(e[1]); }); }); }catch(_){}
+    Object.keys(LANG_HOTS).forEach(function(k){ if(s.indexOf(k) !== -1) s = s.split(k).join(LANG_HOTS[k]); });
+    Object.keys(nodeTitle).sort(function(a,b){ return b.length-a.length; }).forEach(function(k){ if(s.indexOf(k) !== -1) s = s.split(k).join(nodeTitle[k]); });
+    Object.keys(nodeShort).sort(function(a,b){ return b.length-a.length; }).forEach(function(k){ if(s.indexOf(k) !== -1) s = s.split(k).join(nodeShort[k]); });
+    s = s.replace(/(\d+(?:\.\d+)?)\s*分\s*(\d+)\s*秒/g, '$1 min $2 s').replace(/(\d+(?:\.\d+)?)\s*秒/g, '$1 s').replace(/(\d+(?:\.\d+)?)\s*分(?![a-z])/g, '$1 min');
+    s = s.replace(/¥([\d,]+(?:\.\d+)?)\/天/g, '¥$1/day').replace(/¥([\d,]+(?:\.\d+)?)\/月/g, '¥$1/month').replace(/¥([\d,]+(?:\.\d+)?)\/周/g, '¥$1/week');
+    s = s.replace(/(\d+(?:\.\d+)?)米/g, '$1 m ').replace(/(\d+)号房/g, 'Room $1').replace(/([AB]) ?区/g, 'Zone $1');
+    s = s.replace(/：/g, ': ').replace(/；/g, '; ').replace(/，/g, ', ').replace(/。/g, '. ').replace(/、/g, ', ').replace(/「/g, '“').replace(/」/g, '”').replace(/（/g, ' (').replace(/）/g, ')').replace(/ +([,.;:])/g, '$1').replace(/  +/g, ' ');
+    return lead + s.trim() + tail;
+  }
+  var ATTRS = ['placeholder','aria-label','title','alt'];
+  function applyNode(root){
+    if(!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), t;
+    var list = [];
+    if(root.nodeType === 3) list.push(root);
+    while((t = walker.nextNode())) list.push(t);
+    list.forEach(function(n){
+      var p = n.parentNode; if(p && (p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE')) return;
+      if(p && p.closest && p.closest('.lxCoverT')) return; // 品牌名保持「HANDORA · 汉朵拉」
+      var cur = n.nodeValue;
+      var saved = origText.get(n);
+      if(saved != null && cur !== saved.shown && cur !== saved.orig) saved = null; // 内容被程序改写
+      if(lang === 'en'){
+        var base = saved ? saved.orig : cur;
+        var out = tr(base);
+        if(out !== cur) n.nodeValue = out;
+        origText.set(n, { orig: base, shown: out });
+      } else if(saved){ if(cur !== saved.orig) n.nodeValue = saved.orig; origText.delete(n); }
+    });
+    var els = root.nodeType === 1 ? [root].concat([].slice.call(root.querySelectorAll('*'))) : [];
+    els.forEach(function(el){
+      ATTRS.forEach(function(a){
+        if(!el.hasAttribute || !el.hasAttribute(a)) return;
+        var cur = el.getAttribute(a), store = origAttr.get(el) || {}, sv = store[a];
+        if(sv != null && cur !== sv.shown && cur !== sv.orig) sv = null;
+        if(lang === 'en'){ var base = sv ? sv.orig : cur; var out = tr(base); if(out !== cur) el.setAttribute(a, out); store[a] = { orig: base, shown: out }; origAttr.set(el, store); }
+        else if(sv){ if(cur !== sv.orig) el.setAttribute(a, sv.orig); delete store[a]; }
+      });
+    });
+  }
+  var pending = false;
+  function refresh(){ buildNodeMaps(); applyNode(document.body); document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN'; var b = document.getElementById('btnLang'); if(b) b.textContent = lang === 'en' ? '中' : 'EN'; }
+  function schedule(){ if(pending) return; pending = true; setTimeout(function(){ pending = false; if(lang === 'en') refresh(); }, 0); }
+  new MutationObserver(function(){ schedule(); }).observe(document.body, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter: ATTRS });
+  var btn = document.createElement('button'); btn.id = 'btnLang'; btn.className = 'toolBtn'; btn.setAttribute('aria-label', '中文 / English'); btn.textContent = 'EN';
+  var tools = document.getElementById('tools'); tools.insertBefore(btn, tools.firstChild);
+  btn.addEventListener('click', function(e){ e.stopPropagation(); lang = lang === 'en' ? 'zh' : 'en'; try{ localStorage.setItem('handora_lang', lang); }catch(_){} refresh(); });
+  // 英文关键词问答：把英文提问映射到中文关键词
+  window.__handoraLang = { get: function(){ return lang; }, tr: tr, refresh: refresh };
+  refresh();
+})();
+
+
+/* ===== Screen Wake Lock：自动导览期间保持屏幕常亮 ===== */
+var wakeLockSentinel = null, wakeLockPending = false;
+function wakeLockSupported(){ try{ return ('wakeLock' in navigator) && !!navigator.wakeLock && typeof navigator.wakeLock.request === 'function'; }catch(_){ return false; } }
+function wakeLockWanted(){
+  try{
+    if(!started || document.body.classList.contains('prestart')) return false;
+    if(typeof drawerPaused !== 'undefined' && drawerPaused) return false;
+    if(typeof tourPlaying !== 'undefined' && !tourPlaying) return false;
+    var re = document.getElementById('routeEnd'); if(re && re.classList.contains('on') && typeof tourPlaying !== 'undefined' && !tourPlaying) return false;
+    if(document.visibilityState && document.visibilityState !== 'visible') return false;
+    return true;
+  }catch(_){ return false; }
+}
+function acquireWakeLock(){
+  try{
+    if(!wakeLockSupported() || wakeLockSentinel || wakeLockPending) return;
+    if(document.visibilityState && document.visibilityState !== 'visible') return;
+    wakeLockPending = true;
+    var pr = navigator.wakeLock.request('screen');
+    if(pr && typeof pr.then === 'function'){
+      pr.then(function(s){
+        wakeLockPending = false; wakeLockSentinel = s;
+        try{ s.addEventListener('release', function(){ if(wakeLockSentinel === s) wakeLockSentinel = null; }); }catch(_){}
+        if(!wakeLockWanted()) releaseWakeLock();
+      }, function(){ wakeLockPending = false; });
+    } else { wakeLockPending = false; }
+  }catch(_){ wakeLockPending = false; }
+}
+function releaseWakeLock(){
+  try{
+    var s = wakeLockSentinel; wakeLockSentinel = null;
+    if(s && typeof s.release === 'function'){ var pr = s.release(); if(pr && typeof pr.catch === 'function') pr.catch(function(){}); }
+  }catch(_){}
+}
+function syncWakeLock(){ try{ if(wakeLockWanted()) acquireWakeLock(); else releaseWakeLock(); }catch(_){} }
+(function(){
+  try{
+    ['setTourPlaying','playRoute','enterPhotoMode','startTourV2','startTour','drawerOpened','drawerClosed','showRouteEnd','hideRouteEnd'].forEach(function(name){
+      try{ var fn = eval(name); if(typeof fn !== 'function') return; var wrapped = function(){ var r = fn.apply(this, arguments); try{ setTimeout(syncWakeLock, 0); }catch(_){} return r; }; try{ eval(name + ' = wrapped'); }catch(_){} }catch(_){}
+    });
+    var rb = document.getElementById('lxResume'); if(rb) rb.addEventListener('click', function(){ setTimeout(syncWakeLock, 0); });
+    document.addEventListener('visibilitychange', function(){ try{ if(document.visibilityState === 'visible') syncWakeLock(); }catch(_){} });
+    window.__wakeLock = { wanted: wakeLockWanted, sync: syncWakeLock, sentinel: function(){ return wakeLockSentinel; } };
+  }catch(_){}
+})();
+
+})();
+
+(function(){ var b = document.getElementById('lxResume'); if(!b) return; b.addEventListener('click', function(e){ e.stopPropagation(); b.classList.remove('on'); var v = document.getElementById('walkVideo'); var act = document.querySelector('#videoWrap video.abOn') || v; act.muted = true; if(act.error || act.readyState === 0){ try{ act.load(); }catch(_){} } var p = act.play(); if(p && p.catch) p.catch(function(){ b.classList.add('on'); }); }); })();
+
+
+
+
+/* ===== CG-137：背景音乐 + 扫码/浏览数据埋点 ===== */
+(function(){
+  try{
+    var $id = function(id){ return document.getElementById(id); };
+    function lsGet(k){ try{ return localStorage.getItem(k); }catch(_){ return null; } }
+    function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(_){} }
+    function ssGet(k){ try{ return sessionStorage.getItem(k); }catch(_){ return null; } }
+    function ssSet(k, v){ try{ sessionStorage.setItem(k, v); }catch(_){} }
+    function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+    function curLang(){ try{ if(window.__handoraLang && window.__handoraLang.get) return window.__handoraLang.get(); }catch(_){} return lsGet('handora_lang') === 'en' ? 'en' : 'zh'; }
+
+    /* ---------- 访客 / 会话 / 来源 ---------- */
+    var vid = lsGet('handora_vid');
+    if(!vid){ vid = 'v_' + uid(); lsSet('handora_vid', vid); }
+    var sid = ssGet('handora_sid');
+    if(!sid){ sid = 's_' + uid(); ssSet('handora_sid', sid); }
+    var src = '';
+    try{ src = (new URLSearchParams(location.search).get('src') || '').toLowerCase(); }catch(_){}
+    if(src) ssSet('handora_src', src); else src = ssGet('handora_src') || '';
+
+    function track(type, target){
+      try{
+        var payload = JSON.stringify({ visitorId: vid, sessionId: sid, src: src, type: type, target: target == null ? '' : String(target).slice(0, 120), lang: curLang() });
+        /* GitHub Pages 静态托管：改用免登录公开计数器 abacus（CORS *），失败静默 */
+        var base = 'https://abacus.jasoncameron.dev/hit/handora-vientiane-v3-2026/';
+        var keys = [];
+        if(type === 'pageview'){
+          keys.push('total_views');
+          var urlQR = false; try{ urlQR = (new URLSearchParams(location.search).get('src') || '').toLowerCase() === 'qr'; }catch(_){}
+          if(urlQR){
+            keys.push('qr_scans');
+            if(!lsGet('handora_qr_counted')){ lsSet('handora_qr_counted', '1'); keys.push('qr_unique'); }
+            if(/MicroMessenger/i.test(navigator.userAgent || '')) keys.push('wechat_scans');
+          }
+        } else if(type === 'tab_view'){
+          var tm = { '社区活动': 'tab_events', '招揽商家': 'tab_merchant', '房型价格': 'tab_pricing', '小助手': 'tab_assistant' };
+          if(tm[target]) keys.push(tm[target]);
+        } else if(type === 'map_click'){
+          keys.push('map_clicks');
+        }
+        keys.forEach(function(k){ try{ if(window.fetch) fetch(base + k, { method: 'GET', mode: 'cors', cache: 'no-store', keepalive: true }).catch(function(){}); }catch(_){} });
+      }catch(_){}
+    }
+    window.__handoraTrack = track;
+    track('pageview', src === 'qr' ? 'qr' : 'direct');
+    setInterval(function(){ if(document.visibilityState !== 'hidden') track('heartbeat', ''); }, 30000);
+
+    /* 路线浏览：主脚本在闭包内，改为监听路线标题 #vRouteTag 的变化 */
+    var lastRoute = '';
+    try{
+      var tag = document.getElementById('vRouteTag');
+      var checkRoute = function(){
+        try{
+          var txt = (tag.textContent || '').trim();
+          if(!txt || !tag.classList.contains('on')){ if(!txt) lastRoute = ''; return; }
+          var m = /^(?:一镜到底\s*)?(\d+)\s*\/\s*(\d+)\s*·\s*(.*)$/.exec(txt);
+          var key = m ? String(+m[1]) : txt;
+          var label = m ? ((+m[1] < 10 ? '0' : '') + (+m[1]) + ' ' + m[3].trim()) : txt;
+          if(key && key !== lastRoute){ lastRoute = key; track('route_view', label); }
+        }catch(_){}
+      };
+      if(tag){ new MutationObserver(checkRoute).observe(tag, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] }); checkRoute(); }
+    }catch(_){}
+
+    /* 底栏板块 / 地图 / 小助手 */
+    var TAB_NAMES = { btnRoutes: '路线', btnCommunity: '社区活动', btnMerchant: '招揽商家', btnPrice: '房型价格', btnAssistant: '小助手' };
+    document.addEventListener('click', function(e){
+      try{
+        var t = e.target; if(!t || !t.closest) return;
+        var lb = t.closest('#lifeBar .lifeBtn, #lifeBar button');
+        if(lb && TAB_NAMES[lb.id]){ track('tab_view', TAB_NAMES[lb.id]); return; }
+        var mc = t.closest('#mapBody .mapCard');
+        if(mc){ var tt = mc.querySelector('.t'); var nm = tt ? (tt.childNodes[0] ? tt.childNodes[0].textContent : tt.textContent) : ''; track('map_click', (nm || '').trim()); return; }
+        var qb = t.closest('.asQuick button');
+        if(qb){ track('assistant_ask', (qb.textContent || '').trim()); return; }
+      }catch(_){}
+    }, true);
+    document.addEventListener('submit', function(e){
+      try{ if(e.target && e.target.id === 'asstForm'){ var v = $id('asstText'); track('assistant_ask', v ? (v.value || '').trim().slice(0, 60) : ''); } }catch(_){}
+    }, true);
+
+    /* ---------- 背景音乐 ---------- */
+    var audio = $id('bgmAudio');
+    if(!audio){ audio = document.createElement('audio'); audio.id = 'bgmAudio'; audio.src = 'assets/audio/handora_ambient.mp3'; audio.loop = true; audio.setAttribute('playsinline', ''); document.body.appendChild(audio); }
+    audio.loop = true; audio.setAttribute('playsinline', ''); audio.setAttribute('webkit-playsinline', '');
+    var TARGET = 0.32;
+    var muted = lsGet('handora_bgm_muted') === '1';
+    var startedOnce = false, fadeTimer = null, wantPlay = false;
+
+    var ICON_ON = '<path d="M4 9.5v5h3.2L11.5 18V6L7.2 9.5z"/><path d="M14.5 9.2a4 4 0 0 1 0 5.6"/><path d="M17 6.8a7.4 7.4 0 0 1 0 10.4"/>';
+    var ICON_OFF = '<path d="M4 9.5v5h3.2L11.5 18V6L7.2 9.5z"/><path d="M15 9.5l5 5"/><path d="M20 9.5l-5 5"/>';
+    function svgIcon(inner){ return '<svg class="lxIco" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>'; }
+    var btn = document.createElement('button'); btn.id = 'btnBgm'; btn.className = 'toolBtn'; btn.type = 'button';
+    var tools = $id('tools');
+    if(tools){ var full = $id('btnFull'); if(full) tools.insertBefore(btn, full); else tools.appendChild(btn); } else document.body.appendChild(btn);
+    function refreshBtn(){
+      var en = curLang() === 'en';
+      var playing = !muted;
+      btn.innerHTML = svgIcon(playing ? ICON_ON : ICON_OFF);
+      var label = playing ? (en ? 'Turn music off' : '关闭音乐') : (en ? 'Turn music on' : '开启音乐');
+      btn.setAttribute('aria-label', label); btn.setAttribute('title', label);
+      btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      btn.classList.toggle('bgmOff', !playing);
+      btn.classList.toggle('bgmOn', playing && !audio.paused);
+    }
+    var st = document.createElement('style');
+    st.textContent = '#btnBgm.bgmOff{opacity:.62}#btnBgm .lxIco{transition:opacity .2s ease}';
+    document.head.appendChild(st);
+
+    function fadeTo(to, ms, done){
+      clearInterval(fadeTimer);
+      var from = audio.volume, t0 = Date.now();
+      fadeTimer = setInterval(function(){
+        var k = Math.min(1, (Date.now() - t0) / ms);
+        var v = from + (to - from) * k;
+        try{ audio.volume = Math.max(0, Math.min(1, v)); }catch(_){}
+        if(k >= 1){ clearInterval(fadeTimer); fadeTimer = null; if(done) done(); }
+      }, 40);
+    }
+    function playBgm(fade){
+      if(muted) return;
+      wantPlay = true;
+      try{
+        if(audio.paused){ try{ audio.volume = fade ? 0 : TARGET; }catch(_){} }
+        var p = audio.play();
+        var ok = function(){ startedOnce = true; if(fade) fadeTo(TARGET, 1200); else { try{ audio.volume = TARGET; }catch(_){} } refreshBtn(); };
+        if(p && p.then) p.then(ok, function(){ /* 被浏览器拦截，等待下一次用户交互 */ });
+        else ok();
+      }catch(_){}
+    }
+    function stopBgm(){
+      wantPlay = false;
+      fadeTo(0, 500, function(){ try{ audio.pause(); }catch(_){} });
+    }
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      muted = !muted; lsSet('handora_bgm_muted', muted ? '1' : '0');
+      if(muted) stopBgm(); else playBgm(true);
+      refreshBtn();
+      track('bgm_toggle', muted ? 'off' : 'on');
+    });
+    var langBtn = $id('btnLang'); if(langBtn) langBtn.addEventListener('click', function(){ setTimeout(refreshBtn, 0); });
+
+    /* 首次交互（含「开启实景导览」）平滑淡入；兼容 iOS Safari 与微信 */
+    function onFirstGesture(){
+      if(muted) return;
+      if(audio.paused) playBgm(!startedOnce);
+    }
+    ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function(ev){
+      document.addEventListener(ev, onFirstGesture, { capture: true, passive: true });
+    });
+    var enter = $id('enterBtn'); if(enter) enter.addEventListener('click', onFirstGesture, true);
+    function weixinReady(){ if(!muted && document.visibilityState !== 'hidden') playBgm(true); }
+    if(window.WeixinJSBridge && window.WeixinJSBridge.invoke){ weixinReady(); }
+    else document.addEventListener('WeixinJSBridgeReady', weixinReady, false);
+    document.addEventListener('visibilitychange', function(){
+      try{
+        if(document.visibilityState === 'hidden'){ if(!audio.paused) audio.pause(); }
+        else if(wantPlay && !muted && startedOnce){ playBgm(false); }
+      }catch(_){}
+    });
+    try{ audio.volume = 0; }catch(_){}
+    refreshBtn();
+    window.__handoraBgm = { audio: audio, isMuted: function(){ return muted; } };
+  }catch(err){ try{ console.warn('bgm/track init', err); }catch(_){} }
+})();
+
+</script>
+</body>
+</html>

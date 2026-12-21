@@ -1,0 +1,79 @@
+{
+ "version": "1.0",
+ "note": "CGB 回退清单：列出 CGA 产出的 assets/routes/ 一镜到底视频。若 walkthrough.json 写入 oneTakeRoutes，引擎优先使用 walkthrough.json，本文件自动失效。",
+ "oneTakeRoutes": [
+  {
+   "id": "route_01_gate_to_king_room",
+   "title": "大门 → 二楼大床房",
+   "description": "从大门出发，一镜到底走进社区，直到二楼大床房",
+   "video": "assets/routes/route_01_gate_to_king_room.mp4",
+   "poster": "assets/routes/route_01_gate_to_king_room.jpg",
+   "duration": 72.2,
+   "startNode": "01_gate_sign",
+   "endNode": "11_king_room"
+  },
+  {
+   "id": "route_02_gate_to_room23",
+   "title": "大门 → 23号房",
+   "description": "从大门出发，一镜到底走到 23 号房",
+   "video": "assets/routes/route_02_gate_to_room23.mp4",
+   "poster": "assets/routes/route_02_gate_to_room23.jpg",
+   "duration": 63.0,
+   "startNode": "01_gate_sign",
+   "endNode": "12_room23"
+  },
+  {
+   "id": "route_03_office_full",
+   "title": "办公空间全程",
+   "description": "办公空间一镜到底",
+   "video": "assets/routes/route_03_office_full.mp4",
+   "poster": "assets/routes/route_03_office_full.jpg",
+   "duration": 23.1
+  },
+  {
+   "id": "route_04_glass_office_tearoom",
+   "title": "玻璃办公室 · 整木茶室",
+   "description": "玻璃办公室与整木茶室一镜到底",
+   "video": "assets/routes/route_04_glass_office_tearoom.mp4",
+   "poster": "assets/routes/route_04_glass_office_tearoom.jpg",
+   "duration": 22.5,
+   "endNode": "08_tearoom"
+  },
+  {
+   "id": "route_05_frontyard_bougainvillea",
+   "title": "前院 · 三角梅",
+   "description": "前院与三角梅花一镜到底",
+   "video": "assets/routes/route_05_frontyard_bougainvillea.mp4",
+   "poster": "assets/routes/route_05_frontyard_bougainvillea.jpg",
+   "duration": 30.1,
+   "endNode": "04_bougainvillea_bike"
+  },
+  {
+   "id": "route_06_courtyard_tour",
+   "title": "大庭院漫游",
+   "description": "大庭院一镜到底",
+   "video": "assets/routes/route_06_courtyard_tour.mp4",
+   "poster": "assets/routes/route_06_courtyard_tour.jpg",
+   "duration": 21.0,
+   "endNode": "05_courtyard_shade"
+  },
+  {
+   "id": "route_07_porch_to_gate",
+   "title": "门廊 → 大门",
+   "description": "从门廊走回大门一镜到底",
+   "video": "assets/routes/route_07_porch_to_gate.mp4",
+   "poster": "assets/routes/route_07_porch_to_gate.jpg",
+   "duration": 22.5,
+   "startNode": "06_porch_lounge",
+   "endNode": "01_gate_sign"
+  },
+  {
+   "id": "route_08_second_floor_lounge",
+   "title": "二楼休闲区",
+   "description": "二楼休闲区一镜到底",
+   "video": "assets/routes/route_08_second_floor_lounge.mp4",
+   "poster": "assets/routes/route_08_second_floor_lounge.jpg",
+   "duration": 12.1
+  }
+ ]
+}

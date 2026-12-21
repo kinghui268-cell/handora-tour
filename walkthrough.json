@@ -1,0 +1,1077 @@
+{
+  "version": "3.0",
+  "project": "老挝万象「汉朵拉」手机端多文件在线实景步进漫游版",
+  "title": "汉朵拉 · 实景步进漫游",
+  "startNodeId": "01_gate_sign",
+  "imageBase": "",
+  "clipBase": "",
+  "scenePolicy": "原生实拍单帧，零 OpenCV 拼接",
+  "nodes": [
+    {
+      "id": "01_gate_sign",
+      "order": 1,
+      "title": "汉朵拉大门",
+      "shortTitle": "大门招牌",
+      "zone": "入口外观",
+      "intro": "站在街边，正面看清白色围墙上的「汉朵拉」绿色招牌，今天的参观从这里开始。",
+      "subtitle": "站在街边，正面看清白色围墙上的「汉朵拉」绿色招牌，今天的参观从这里开始。",
+      "image": "assets/scenes/01_gate_sign.jpg?v=2",
+      "width": 2400,
+      "height": 1800,
+      "aspect": 1.333,
+      "source": "raw-media/photos/50f21bfd",
+      "steps": [
+        {
+          "label": "走近社区正门",
+          "x": 0.78,
+          "y": 0.52,
+          "direction": "forward",
+          "targetId": "02_main_gate",
+          "transitionClip": "assets/clips/01_to_02_approach_gate.mp4"
+        }
+      ],
+      "hotspots": [
+        {
+          "target": "02_main_gate",
+          "label": "走近社区正门",
+          "x": 0.78,
+          "y": 0.52,
+          "direction": "forward",
+          "transitionClip": "assets/clips/01_to_02_approach_gate.mp4",
+          "back": false
+        }
+      ]
+    },
+    {
+      "id": "02_main_gate",
+      "order": 2,
+      "title": "社区正门与主楼外观",
+      "shortTitle": "社区正门",
+      "zone": "入口外观",
+      "intro": "招牌旁边就是社区的白色铁艺正门，门后是白墙绿窗的两层殖民风格主楼。",
+      "subtitle": "招牌旁边就是社区的白色铁艺正门，门后是白墙绿窗的两层殖民风格主楼。",
+      "image": "assets/scenes/02_main_gate.jpg",
+      "width": 2400,
+      "height": 1800,
+      "aspect": 1.333,
+      "source": "raw-media/photos/5da3754b",
+      "steps": [
+        {
+          "label": "穿过白色院门，走进前院",
+          "x": 0.46,
+          "y": 0.7,
+          "direction": "forward",
+          "targetId": "03_bougainvillea_path",
+          "transitionClip": "assets/clips/02_to_03_enter_gate.mp4"
+        },
+        {
+          "label": "返回大门招牌",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "targetId": "01_gate_sign",
+          "transitionClip": null
+        }
+      ],
+      "hotspots": [
+        {
+          "target": "03_bougainvillea_path",
+          "label": "穿过白色院门，走进前院",
+          "x": 0.46,
+          "y": 0.7,
+          "direction": "forward",
+          "transitionClip": "assets/clips/02_to_03_enter_gate.mp4",
+          "back": false
+        },
+        {
+          "target": "01_gate_sign",
+          "label": "返回大门招牌",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "transitionClip": null,
+          "back": true
+        }
+      ]
+    },
+    {
+      "id": "03_bougainvillea_path",
+      "order": 3,
+      "title": "三角梅花径",
+      "shortTitle": "三角梅小径",
+      "zone": "前院庭院",
+      "intro": "进门后沿白墙小径往里走，右侧盆栽与绿窗排列，前方就是盛开的三角梅。",
+      "subtitle": "进门后沿白墙小径往里走，右侧盆栽与绿窗排列，前方就是盛开的三角梅。",
+      "image": "assets/scenes/03_bougainvillea_path.jpg",
+      "width": 1448,
+      "height": 1088,
+      "aspect": 1.331,
+      "source": "raw-media/photos/723b07e9",
+      "steps": [
+        {
+          "label": "沿白墙走进三角梅小径",
+          "x": 0.55,
+          "y": 0.62,
+          "direction": "forward",
+          "targetId": "04_bougainvillea_bike",
+          "transitionClip": "assets/clips/03_to_04_bougainvillea_walk.mp4"
+        },
+        {
+          "label": "返回社区正门",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "targetId": "02_main_gate",
+          "transitionClip": null
+        }
+      ],
+      "hotspots": [
+        {
+          "target": "04_bougainvillea_bike",
+          "label": "沿白墙走进三角梅小径",
+          "x": 0.55,
+          "y": 0.62,
+          "direction": "forward",
+          "transitionClip": "assets/clips/03_to_04_bougainvillea_walk.mp4",
+          "back": false
+        },
+        {
+          "target": "02_main_gate",
+          "label": "返回社区正门",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "transitionClip": null,
+          "back": true
+        }
+      ]
+    },
+    {
+      "id": "04_bougainvillea_bike",
+      "order": 4,
+      "title": "三角梅与复古单车角",
+      "shortTitle": "三角梅单车角",
+      "zone": "前院庭院",
+      "intro": "走到花径尽头，三角梅花树与复古单车是社区最好看的打卡角落。",
+      "subtitle": "走到花径尽头，三角梅花树与复古单车是社区最好看的打卡角落。",
+      "image": "assets/scenes/04_bougainvillea_bike.jpg",
+      "width": 1448,
+      "height": 1088,
+      "aspect": 1.331,
+      "source": "raw-media/photos/86e28248",
+      "steps": [
+        {
+          "label": "前往大庭院树荫座区",
+          "x": 0.7,
+          "y": 0.62,
+          "direction": "forward",
+          "targetId": "05_courtyard_shade",
+          "transitionClip": "assets/clips/04_to_05_to_courtyard.mp4"
+        },
+        {
+          "label": "返回三角梅小径",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "targetId": "03_bougainvillea_path",
+          "transitionClip": null
+        }
+      ],
+      "hotspots": [
+        {
+          "target": "05_courtyard_shade",
+          "label": "前往大庭院树荫座区",
+          "x": 0.7,
+          "y": 0.62,
+          "direction": "forward",
+          "transitionClip": "assets/clips/04_to_05_to_courtyard.mp4",
+          "back": false
+        },
+        {
+          "target": "03_bougainvillea_path",
+          "label": "返回三角梅小径",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "transitionClip": null,
+          "back": true
+        }
+      ]
+    },
+    {
+      "id": "05_courtyard_shade",
+      "order": 5,
+      "title": "大庭院树荫座区",
+      "shortTitle": "大庭院·树荫座区",
+      "zone": "前院庭院",
+      "intro": "来到开阔的大庭院，大树绿荫下摆着露天桌椅，是白天最凉快的户外角落。",
+      "subtitle": "来到开阔的大庭院，大树绿荫下摆着露天桌椅，是白天最凉快的户外角落。",
+      "image": "assets/scenes/05_courtyard_shade.jpg",
+      "width": 1448,
+      "height": 1088,
+      "aspect": 1.331,
+      "source": "raw-media/photos/5ec57800",
+      "steps": [
+        {
+          "label": "转进门廊卡座",
+          "x": 0.62,
+          "y": 0.62,
+          "direction": "forward",
+          "targetId": "06_porch_lounge",
+          "transitionClip": "assets/clips/05_to_06_courtyard_to_porch.mp4"
+        },
+        {
+          "label": "返回三角梅单车角",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "targetId": "04_bougainvillea_bike",
+          "transitionClip": null
+        }
+      ],
+      "hotspots": [
+        {
+          "target": "06_porch_lounge",
+          "label": "转进门廊卡座",
+          "x": 0.62,
+          "y": 0.62,
+          "direction": "forward",
+          "transitionClip": "assets/clips/05_to_06_courtyard_to_porch.mp4",
+          "back": false
+        },
+        {
+          "target": "04_bougainvillea_bike",
+          "label": "返回三角梅单车角",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "transitionClip": null,
+          "back": true
+        }
+      ],
+      "merchantAnchor": true,
+      "merchantRecruitmentRef": "merchantRecruitment"
+    },
+    {
+      "id": "06_porch_lounge",
+      "order": 6,
+      "title": "门廊卡座与白色顶棚",
+      "shortTitle": "门廊卡座",
+      "zone": "前院庭院",
+      "intro": "转进大庭院边的白色顶棚门廊，藤编沙发与木门廊安静地对着庭院。",
+      "subtitle": "转进大庭院边的白色顶棚门廊，藤编沙发与木门廊安静地对着庭院。",
+      "image": "assets/scenes/06_porch_lounge.jpg",
+      "width": 1448,
+      "height": 1088,
+      "aspect": 1.331,
+      "source": "raw-media/photos/b2aa1606",
+      "steps": [
+        {
+          "label": "步入一楼会客厅与荣誉展厅",
+          "x": 0.7,
+          "y": 0.62,
+          "direction": "forward",
+          "targetId": "07_honor_lounge",
+          "transitionClip": "assets/clips/06_to_07_enter_honor_lounge.mp4"
+        },
+        {
+          "label": "返回大庭院·树荫座区",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "targetId": "05_courtyard_shade",
+          "transitionClip": null
+        }
+      ],
+      "hotspots": [
+        {
+          "target": "07_honor_lounge",
+          "label": "步入一楼会客厅与荣誉展厅",
+          "x": 0.7,
+          "y": 0.62,
+          "direction": "forward",
+          "transitionClip": "assets/clips/06_to_07_enter_honor_lounge.mp4",
+          "back": false
+        },
+        {
+          "target": "05_courtyard_shade",
+          "label": "返回大庭院·树荫座区",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "transitionClip": null,
+          "back": true
+        }
+      ],
+      "merchantAnchor": true,
+      "merchantRecruitmentRef": "merchantRecruitment"
+    },
+    {
+      "id": "07_honor_lounge",
+      "order": 7,
+      "title": "一楼会客厅",
+      "shortTitle": "一楼会客厅·荣誉展厅",
+      "zone": "一楼公区",
+      "intro": "推开玻璃门进入一楼会客厅，老挝国旗旁的沙发与实木会客区，也是荣誉展墙所在的公共空间。",
+      "subtitle": "推开玻璃门进入一楼会客厅，老挝国旗旁的沙发与实木会客区，也是荣誉展墙所在的公共空间。",
+      "image": "assets/scenes/07_honor_lounge.jpg",
+      "width": 2400,
+      "height": 1800,
+      "aspect": 1.333,
+      "source": "raw-media/photos/da9708ce",
+      "steps": [
+        {
+          "label": "前往整木茶室",
+          "x": 0.5,
+          "y": 0.58,
+          "direction": "forward",
+          "targetId": "08_tearoom",
+          "transitionClip": "assets/clips/07_to_08_enter_tearoom.mp4"
+        },
+        {
+          "label": "返回门廊卡座",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "targetId": "06_porch_lounge",
+          "transitionClip": null
+        }
+      ],
+      "hotspots": [
+        {
+          "target": "08_tearoom",
+          "label": "前往整木茶室",
+          "x": 0.5,
+          "y": 0.58,
+          "direction": "forward",
+          "transitionClip": "assets/clips/07_to_08_enter_tearoom.mp4",
+          "back": false
+        },
+        {
+          "target": "06_porch_lounge",
+          "label": "返回门廊卡座",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "transitionClip": null,
+          "back": true
+        }
+      ]
+    },
+    {
+      "id": "08_tearoom",
+      "order": 8,
+      "title": "整木茶室",
+      "shortTitle": "整木茶室",
+      "zone": "一楼公区",
+      "intro": "从会客厅走进整木茶室，原木整板茶台与木雕座椅，适合品茶、接待和谈项目。",
+      "subtitle": "从会客厅走进整木茶室，原木整板茶台与木雕座椅，适合品茶、接待和谈项目。",
+      "image": "assets/scenes/08_tearoom.jpg",
+      "width": 2400,
+      "height": 1800,
+      "aspect": 1.333,
+      "source": "raw-media/photos/7979076e",
+      "steps": [
+        {
+          "label": "沿楼梯上到二楼阳台",
+          "x": 0.5,
+          "y": 0.66,
+          "direction": "forward",
+          "targetId": "09_second_floor_balcony",
+          "transitionClip": "assets/clips/08_to_09_upstairs.mp4"
+        },
+        {
+          "label": "返回一楼会客厅·荣誉展厅",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "targetId": "07_honor_lounge",
+          "transitionClip": null
+        }
+      ],
+      "hotspots": [
+        {
+          "target": "09_second_floor_balcony",
+          "label": "沿楼梯上到二楼阳台",
+          "x": 0.5,
+          "y": 0.66,
+          "direction": "forward",
+          "transitionClip": "assets/clips/08_to_09_upstairs.mp4",
+          "back": false
+        },
+        {
+          "target": "07_honor_lounge",
+          "label": "返回一楼会客厅·荣誉展厅",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "transitionClip": null,
+          "back": true
+        }
+      ]
+    },
+    {
+      "id": "09_second_floor_balcony",
+      "order": 9,
+      "title": "二楼阳台与绿窗走廊",
+      "shortTitle": "二楼阳台与绿窗走廊",
+      "zone": "二楼观景",
+      "intro": "沿楼梯上到二楼，干净的绿窗走廊与灰色石砖阳台，白色小椅与栏杆外的三角梅。",
+      "subtitle": "沿楼梯上到二楼，干净的绿窗走廊与灰色石砖阳台，白色小椅与栏杆外的三角梅。",
+      "image": "assets/scenes/09_second_floor_balcony.jpg",
+      "width": 1152,
+      "height": 864,
+      "aspect": 1.333,
+      "source": "raw-media/photos/14_second_floor_balcony_clean",
+      "steps": [
+        {
+          "label": "走到阳台外沿，俯瞰三角梅",
+          "x": 0.52,
+          "y": 0.64,
+          "direction": "forward",
+          "targetId": "10_overlook_bougainvillea",
+          "transitionClip": "assets/clips/09_to_10_upstairs_corridor.mp4"
+        },
+        {
+          "label": "返回整木茶室",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "targetId": "08_tearoom",
+          "transitionClip": null
+        }
+      ],
+      "hotspots": [
+        {
+          "target": "10_overlook_bougainvillea",
+          "label": "走到阳台外沿，俯瞰三角梅",
+          "x": 0.52,
+          "y": 0.64,
+          "direction": "forward",
+          "transitionClip": "assets/clips/09_to_10_upstairs_corridor.mp4",
+          "back": false
+        },
+        {
+          "target": "08_tearoom",
+          "label": "返回整木茶室",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "transitionClip": null,
+          "back": true
+        }
+      ]
+    },
+    {
+      "id": "10_overlook_bougainvillea",
+      "order": 10,
+      "title": "二楼俯瞰三角梅",
+      "shortTitle": "二楼俯瞰三角梅",
+      "zone": "二楼观景",
+      "intro": "走到阳台外沿往下看，繁茂的三角梅花与街道在二楼视角里铺开。",
+      "subtitle": "走到阳台外沿往下看，繁茂的三角梅花与街道在二楼视角里铺开。",
+      "image": "assets/scenes/10_overlook_bougainvillea.jpg",
+      "width": 2400,
+      "height": 1800,
+      "aspect": 1.333,
+      "source": "raw-media/photos/d1420aec",
+      "steps": [
+        {
+          "label": "由二楼走廊进入大床房",
+          "x": 0.62,
+          "y": 0.56,
+          "direction": "forward",
+          "targetId": "11_king_room",
+          "transitionClip": "assets/clips/10_to_11_enter_king_room.mp4"
+        },
+        {
+          "label": "返回二楼阳台与绿窗走廊",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "targetId": "09_second_floor_balcony",
+          "transitionClip": null
+        }
+      ],
+      "hotspots": [
+        {
+          "target": "11_king_room",
+          "label": "由二楼走廊进入大床房",
+          "x": 0.62,
+          "y": 0.56,
+          "direction": "forward",
+          "transitionClip": "assets/clips/10_to_11_enter_king_room.mp4",
+          "back": false
+        },
+        {
+          "target": "09_second_floor_balcony",
+          "label": "返回二楼阳台与绿窗走廊",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "transitionClip": null,
+          "back": true
+        }
+      ]
+    },
+    {
+      "id": "11_king_room",
+      "order": 11,
+      "title": "大床房",
+      "shortTitle": "大床房",
+      "zone": "精品客房",
+      "intro": "由二楼走廊进入大床房，灰色床品与暖光床头，木地板干净安静。",
+      "subtitle": "由二楼走廊进入大床房，灰色床品与暖光床头，木地板干净安静。",
+      "image": "assets/scenes/11_king_room.jpg",
+      "width": 2400,
+      "height": 1800,
+      "aspect": 1.333,
+      "source": "raw-media/photos/7930c7ef",
+      "steps": [
+        {
+          "label": "前往23号房双床与阳台",
+          "x": 0.55,
+          "y": 0.55,
+          "direction": "forward",
+          "targetId": "12_room23",
+          "transitionClip": "assets/clips/11_to_12_enter_room23.mp4"
+        },
+        {
+          "label": "返回二楼俯瞰三角梅",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "targetId": "10_overlook_bougainvillea",
+          "transitionClip": null
+        }
+      ],
+      "hotspots": [
+        {
+          "target": "12_room23",
+          "label": "前往23号房双床与阳台",
+          "x": 0.55,
+          "y": 0.55,
+          "direction": "forward",
+          "transitionClip": "assets/clips/11_to_12_enter_room23.mp4",
+          "back": false
+        },
+        {
+          "target": "10_overlook_bougainvillea",
+          "label": "返回二楼俯瞰三角梅",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "transitionClip": null,
+          "back": true
+        }
+      ]
+    },
+    {
+      "id": "12_room23",
+      "order": 12,
+      "title": "23号房双床与阳台",
+      "shortTitle": "23号房·双床与阳台",
+      "zone": "精品客房",
+      "intro": "从一镜到底的远景广角看进23号房：两张双床、单人沙发、绿门阳台与书桌都在画面里。",
+      "subtitle": "从一镜到底的远景广角看进23号房：两张双床、单人沙发、绿门阳台与书桌都在画面里。",
+      "image": "assets/scenes/12_room23.jpg",
+      "width": 1920,
+      "height": 1080,
+      "aspect": 1.778,
+      "source": "video:bb5e6c6b@38.00s",
+      "steps": [
+        {
+          "label": "步入花砖卫浴",
+          "x": 0.5,
+          "y": 0.62,
+          "direction": "forward",
+          "targetId": "13_bathroom",
+          "transitionClip": "assets/clips/12_to_13_enter_bathroom.mp4"
+        },
+        {
+          "label": "返回大床房",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "targetId": "11_king_room",
+          "transitionClip": null
+        }
+      ],
+      "hotspots": [
+        {
+          "target": "13_bathroom",
+          "label": "步入花砖卫浴",
+          "x": 0.5,
+          "y": 0.62,
+          "direction": "forward",
+          "transitionClip": "assets/clips/12_to_13_enter_bathroom.mp4",
+          "back": false
+        },
+        {
+          "target": "11_king_room",
+          "label": "返回大床房",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "transitionClip": null,
+          "back": true
+        }
+      ]
+    },
+    {
+      "id": "13_bathroom",
+      "order": 13,
+      "title": "花砖卫浴",
+      "shortTitle": "花砖卫浴",
+      "zone": "精品客房",
+      "intro": "从23号房步入相邻的花砖卫浴，绿白花砖与木镜柜是南洋风的收尾。",
+      "subtitle": "从23号房步入相邻的花砖卫浴，绿白花砖与木镜柜是南洋风的收尾。",
+      "image": "assets/scenes/13_bathroom.jpg",
+      "width": 2400,
+      "height": 1800,
+      "aspect": 1.333,
+      "source": "raw-media/photos/1e3bdc62",
+      "steps": [
+        {
+          "label": "结束参观，回到起点大门",
+          "x": 0.5,
+          "y": 0.52,
+          "direction": "forward",
+          "targetId": "01_gate_sign",
+          "transitionClip": null,
+          "note": "end"
+        },
+        {
+          "label": "返回23号房·双床与阳台",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "targetId": "12_room23",
+          "transitionClip": null
+        }
+      ],
+      "hotspots": [
+        {
+          "target": "01_gate_sign",
+          "label": "结束参观，回到起点大门",
+          "x": 0.5,
+          "y": 0.52,
+          "direction": "forward",
+          "transitionClip": null,
+          "back": false
+        },
+        {
+          "target": "12_room23",
+          "label": "返回23号房·双床与阳台",
+          "x": 0.18,
+          "y": 0.72,
+          "direction": "back",
+          "transitionClip": null,
+          "back": true
+        }
+      ]
+    }
+  ],
+  "nightMode": {
+    "available": false,
+    "status": "pending_raw_footage",
+    "label": "夜景一镜到底（待接入）",
+    "sourceNote": "等待 610.5 MB 夜景 Gofile 原片公开后补入",
+    "startNodeId": null,
+    "nodes": []
+  },
+  "oneTakeRoutes": [
+    {
+      "id": "route_05_frontyard_bougainvillea",
+      "order": 1,
+      "title": "前院 → 三角梅小径 → 拱门通道",
+      "duration": 30.1,
+      "summary": "从复古黄车前院出发，一镜到底沿三角梅小径、穿过拱门通道，走到侧院",
+      "description": "从复古黄车前院出发，一镜到底沿三角梅小径、穿过拱门通道，走到侧院",
+      "video": "assets/routes/route_05_frontyard_bougainvillea.mp4",
+      "poster": "assets/routes/route_05_frontyard_bougainvillea.jpg",
+      "endNode": "04_bougainvillea_bike"
+    },
+    {
+      "id": "route_06_courtyard_tour",
+      "order": 2,
+      "title": "门廊卡座 → 大庭院草坪 → 遮阳棚餐区",
+      "duration": 21.0,
+      "summary": "从门廊卡座出发，一镜到底走过大庭院草坪，到遮阳棚餐区",
+      "description": "从门廊卡座出发，一镜到底走过大庭院草坪，到遮阳棚餐区",
+      "video": "assets/routes/route_06_courtyard_tour.mp4",
+      "poster": "assets/routes/route_06_courtyard_tour.jpg",
+      "endNode": "05_courtyard_shade"
+    },
+    {
+      "id": "route_03_office_full",
+      "order": 3,
+      "title": "办公室 · 会客厅 · 荣誉展厅",
+      "duration": 23.1,
+      "summary": "推开玻璃门，一镜到底经过老挝国旗沙发与会客区、实木大办公桌和书柜，走到荣誉展墙",
+      "description": "推开玻璃门，一镜到底经过老挝国旗沙发与会客区、实木大办公桌和书柜，走到荣誉展墙",
+      "video": "assets/routes/route_03_office_full.mp4",
+      "poster": "assets/routes/route_03_office_full.jpg"
+    },
+    {
+      "id": "route_04_glass_office_tearoom",
+      "order": 4,
+      "title": "接待玄关 → 玻璃办公室 → 整木茶室",
+      "duration": 22.5,
+      "summary": "从接待玄关出发，一镜到底经过玻璃隔断办公室与会议室，走进整木茶室，再到真皮沙发角",
+      "description": "从接待玄关出发，一镜到底经过玻璃隔断办公室与会议室，走进整木茶室，再到真皮沙发角",
+      "video": "assets/routes/route_04_glass_office_tearoom.mp4",
+      "poster": "assets/routes/route_04_glass_office_tearoom.jpg",
+      "endNode": "08_tearoom"
+    },
+    {
+      "id": "route_08_second_floor_lounge",
+      "order": 5,
+      "title": "二楼室内客厅 → 房间门口 → 下木楼梯",
+      "duration": 12.1,
+      "summary": "从二楼室内客厅与书架休息角出发，一镜到底扫过二楼房间门口，再走下木楼梯",
+      "description": "从二楼室内客厅与书架休息角出发，一镜到底扫过二楼房间门口，再走下木楼梯",
+      "video": "assets/routes/route_08_second_floor_lounge.mp4",
+      "poster": "assets/routes/route_08_second_floor_lounge.jpg"
+    },
+    {
+      "id": "route_01_gate_to_king_room",
+      "order": 6,
+      "title": "大门 → 前院 → 二楼大床房 → 花砖卫浴",
+      "duration": 72.2,
+      "summary": "从大门外出发，一镜到底穿过前院、走上木楼梯，进入二楼大床房，最后到花砖卫浴",
+      "description": "从大门外出发，一镜到底穿过前院、走上木楼梯，进入二楼大床房，最后到花砖卫浴",
+      "video": "assets/routes/route_01_gate_to_king_room.mp4",
+      "poster": "assets/routes/route_01_gate_to_king_room.jpg",
+      "startNode": "01_gate_sign",
+      "endNode": "11_king_room"
+    },
+    {
+      "id": "route_02_gate_to_room23",
+      "order": 7,
+      "title": "大门 → 一楼拱门走廊 → 23号房 → 花砖卫浴",
+      "duration": 63.0,
+      "summary": "从大门外出发，一镜到底沿一楼白墙拱门走廊走进 23 号双床房与阳台，再到花砖卫浴",
+      "description": "从大门外出发，一镜到底沿一楼白墙拱门走廊走进 23 号双床房与阳台，再到花砖卫浴",
+      "video": "assets/routes/route_02_gate_to_room23.mp4",
+      "poster": "assets/routes/route_02_gate_to_room23.jpg",
+      "startNode": "01_gate_sign",
+      "endNode": "12_room23"
+    },
+    {
+      "id": "route_07_porch_to_gate",
+      "order": 8,
+      "title": "大庭院门廊 → 卡座 → 社区正门",
+      "duration": 22.5,
+      "summary": "从大庭院门廊出发，一镜到底经过卡座，走回社区正门铁门",
+      "description": "从大庭院门廊出发，一镜到底经过卡座，走回社区正门铁门",
+      "video": "assets/routes/route_07_porch_to_gate.mp4",
+      "poster": "assets/routes/route_07_porch_to_gate.jpg",
+      "startNode": "06_porch_lounge",
+      "endNode": "01_gate_sign"
+    }
+  ],
+  "communityActivities": {
+    "title": "社区活动与生活氛围",
+    "intro": "汉朵拉不只是住处，也是在万象认识新朋友、聊项目、找伙伴的线下社区。",
+    "items": [
+      {
+        "id": "ca_dinner",
+        "title": "庭院夜聚晚餐",
+        "tag": "聚餐",
+        "category": "聚餐与交流",
+        "summary": "晚上大家围坐在庭院长桌边吃饭聊天，来访者、驻点团队和投资人都能借聚餐认识彼此。",
+        "description": "社区不定期组织聚餐、创业交流和项目分享，庭院夜色里一桌热菜，就是最自然的认识方式。",
+        "image": "assets/community/01_courtyard_night_dinner.jpg",
+        "source": "pptx/p2 与 pptx/p1 活动实拍（image4 / image20）"
+      },
+      {
+        "id": "ca_courtyard_chat",
+        "title": "前院廊下交流",
+        "tag": "共创交流",
+        "category": "日常氛围",
+        "summary": "白天在前院廊下坐下来喝茶聊天，住户和来访者在轻松的环境里交换信息和想法。",
+        "description": "前院廊下是社区日常交流的角落，适合约见伙伴、聊项目。",
+        "image": "assets/community/02_front_courtyard_chat.jpg",
+        "source": "pptx/p1/ppt/media/image23.jpeg"
+      }
+    ],
+    "programs": [
+      {
+        "id": "pg_wed",
+        "title": "周三项目路演日",
+        "tag": "路演",
+        "summary": "提交 BP、团队与合作需求，平台基础筛选、打磨表达，定向邀请投资人、企业主、渠道方或潜在合伙人。不承诺融资成功。"
+      },
+      {
+        "id": "pg_fri",
+        "title": "周五圈层连接夜",
+        "tag": "圈层交流",
+        "summary": "围绕跨境贸易、工程建设、餐饮、文旅、招聘、项目投资等主题，30 秒简洁介绍 + 定向匹配桌 + 自由交流，会后经同意发起连接。"
+      },
+      {
+        "id": "pg_interest",
+        "title": "运动与兴趣小组",
+        "tag": "兴趣小组",
+        "summary": "掼蛋、拳击、羽毛球等小组，方便住户按兴趣参加。"
+      },
+      {
+        "id": "pg_share",
+        "title": "聚餐与创业交流",
+        "tag": "聚餐分享",
+        "summary": "社区不定期组织聚餐、创业交流和项目分享，来访者、驻点团队和投资人都可以借此认识彼此。"
+      }
+    ]
+  },
+  "roomPricing": {
+    "title": "房型与参考租金",
+    "currency": "CNY",
+    "source": "入驻手册（pptx/p1）第 8、9 页房型与租金表",
+    "disclaimer": "具体房型与实时空房以现场确认为准",
+    "zones": [
+      {
+        "zone": "A",
+        "name": "A 区 · 共享住宿",
+        "positioning": "大床、双床、带院和阳台房可选，另设办公及商铺空间，适合短期考察和个人长住。",
+        "dailyRange": "¥108–¥198/天",
+        "monthlyRange": "¥1,880–¥4,280/月",
+        "rooms": [
+          {
+            "roomNo": "A01",
+            "roomType": "1.8米大床房",
+            "feature": "通风便利",
+            "daily": "¥158/天",
+            "weekly7": "¥138/天",
+            "monthly": "¥3,180/月"
+          },
+          {
+            "roomNo": "A02",
+            "roomType": "1.2米双床房",
+            "feature": "带独立小院",
+            "daily": "¥168/天",
+            "weekly7": "¥145/天",
+            "monthly": "¥3,280/月"
+          },
+          {
+            "roomNo": "A03",
+            "roomType": "1.8米大床房",
+            "feature": "后排",
+            "daily": "¥128/天",
+            "weekly7": "¥110/天",
+            "monthly": "¥2,380/月"
+          },
+          {
+            "roomNo": "A04",
+            "roomType": "1.5米大床房",
+            "feature": "一楼后排",
+            "daily": "¥108/天",
+            "weekly7": "¥100/天",
+            "monthly": "¥1,880/月"
+          },
+          {
+            "roomNo": "A05",
+            "roomType": "1.8米大床房",
+            "feature": "一楼后排",
+            "daily": "¥138/天",
+            "weekly7": "¥128/天",
+            "monthly": "¥2,580/月"
+          },
+          {
+            "roomNo": "A06",
+            "roomType": "1.8米大床房",
+            "feature": "二楼通风好",
+            "daily": "¥178/天",
+            "weekly7": "¥160/天",
+            "monthly": "¥3,680/月"
+          },
+          {
+            "roomNo": "A08",
+            "roomType": "1.8米大床房",
+            "feature": "二楼带阳台",
+            "daily": "¥180/天",
+            "weekly7": "¥178/天",
+            "monthly": "¥3,880/月"
+          },
+          {
+            "roomNo": "A09",
+            "roomType": "1.5米豪华双床房",
+            "feature": "二楼，超大空间",
+            "daily": "¥198/天",
+            "weekly7": "¥180/天",
+            "monthly": "¥4,280/月"
+          },
+          {
+            "roomNo": "A10",
+            "roomType": "1.8米大床房",
+            "feature": "前排",
+            "daily": "¥128/天",
+            "weekly7": "¥118/天",
+            "monthly": "¥2,180/月"
+          },
+          {
+            "roomNo": "A12",
+            "roomType": "1.8米大床房",
+            "feature": "一楼前排",
+            "daily": "¥128/天",
+            "weekly7": "¥110/天",
+            "monthly": "¥2,180/月"
+          },
+          {
+            "roomNo": "A15",
+            "roomType": "1.8米大床房",
+            "feature": "一楼前台区域",
+            "daily": "¥118/天",
+            "weekly7": "¥108/天",
+            "monthly": "¥2,180/月"
+          }
+        ],
+        "office": {
+          "roomNo": "A13",
+          "name": "A13 办公室／商铺",
+          "price": "¥2,600/月",
+          "payment": "年付",
+          "note": "可用于办公、会客或开设小型工作室。"
+        }
+      },
+      {
+        "zone": "B",
+        "name": "B 区 · 办公与活动",
+        "positioning": "可用于办公、会客和项目交流，也提供长期住宿及商务空间，适合团队驻点。",
+        "monthlyRange": "¥2,200–¥4,200/月",
+        "annualNote": "B03 年租 ¥1,600/月",
+        "priceNote": "季租、半年租及年租栏均为相应租期的每月租金。",
+        "rooms": [
+          {
+            "roomNo": "B01",
+            "space": "豪华商务办公套房",
+            "daily": "—",
+            "monthly": "¥4,200/月",
+            "quarterly": "¥4,000/月",
+            "halfYear": "¥3,800/月",
+            "annual": "¥3,500/月"
+          },
+          {
+            "roomNo": "B02",
+            "space": "公卫双人标间",
+            "daily": "¥100/天",
+            "monthly": "¥2,200/月",
+            "quarterly": "¥2,000/月",
+            "halfYear": "¥1,800/月",
+            "annual": "—"
+          },
+          {
+            "roomNo": "B03",
+            "space": "长期驻扎房",
+            "daily": "—",
+            "monthly": "—",
+            "quarterly": "¥1,800/月",
+            "halfYear": "¥1,700/月",
+            "annual": "¥1,600/月"
+          },
+          {
+            "roomNo": "B04",
+            "space": "长期商务空间",
+            "daily": "—",
+            "monthly": "¥3,600/月",
+            "quarterly": "¥3,300/月",
+            "halfYear": "¥3,200/月",
+            "annual": "¥3,000/月"
+          },
+          {
+            "roomNo": "B05",
+            "space": "矿业办公室",
+            "daily": "—",
+            "monthly": "¥2,800/月",
+            "quarterly": "¥2,600/月",
+            "halfYear": "¥2,400/月",
+            "annual": "¥2,200/月"
+          },
+          {
+            "roomNo": "B06",
+            "space": "长期住宿/办公空间",
+            "daily": "—",
+            "monthly": "¥2,400/月",
+            "quarterly": "¥2,280/月",
+            "halfYear": "¥2,200/月",
+            "annual": "¥2,000/月"
+          },
+          {
+            "roomNo": "B09",
+            "space": "商务房",
+            "daily": "—",
+            "monthly": "¥2,880/月",
+            "quarterly": "¥2,680/月",
+            "halfYear": "¥2,500/月",
+            "annual": "¥2,380/月"
+          },
+          {
+            "roomNo": "B10",
+            "space": "长期住宿房",
+            "daily": "—",
+            "monthly": "¥2,580/月",
+            "quarterly": "¥2,380/月",
+            "halfYear": "¥2,200/月",
+            "annual": "¥2,000/月"
+          },
+          {
+            "roomNo": "B13",
+            "space": "商务空间",
+            "daily": "—",
+            "monthly": "¥3,800/月",
+            "quarterly": "¥3,600/月",
+            "halfYear": "¥3,300/月",
+            "annual": "¥3,180/月"
+          }
+        ]
+      }
+    ]
+  },
+  "merchantRecruitment": {
+    "title": "商家入驻 · 共创合作",
+    "subtitle": "汉朵拉 · 首家华侨共创孵化社区",
+    "anchorNodes": [
+      "05_courtyard_shade",
+      "06_porch_lounge"
+    ],
+    "anchorArea": "大庭院与门廊活动区",
+    "intro": "汉朵拉是万象华人共享共创孵化社区，面向在老华人、跨境创业者、投资人、项目方和企业团队。欢迎与社区气质相符的商家和品牌入驻，一起把大庭院与门廊做成有烟火气的共创空间。",
+    "directions": [
+      {
+        "id": "mr_food",
+        "title": "餐饮咖啡",
+        "summary": "咖啡、轻食、茶饮等日常餐饮品牌，服务住户、来访考察团队与活动人群。"
+      },
+      {
+        "id": "mr_trade",
+        "title": "跨境商贸与在地服务",
+        "summary": "跨境贸易、在地生活服务及企业服务类商户，连接社区里的创业者与企业需求。"
+      },
+      {
+        "id": "mr_culture",
+        "title": "文创与活动共创品牌",
+        "summary": "文创、内容、活动策划与生活方式品牌，可参与社区路演、圈层交流与主题活动。"
+      },
+      {
+        "id": "mr_cowork",
+        "title": "联合办公及配套商户",
+        "summary": "联合办公、工作室及配套服务商户，与社区办公、会客和项目交流空间形成互补。"
+      }
+    ],
+    "advantages": [
+      "线下真实空间：大庭院、门廊、共享茶台与会议室，可承接聚餐、路演和圈层活动。",
+      "稳定社区客流：短期考察、长期驻扎的住户与团队，加上来访的投资人和企业团队。",
+      "高频社区活动：周三项目路演日、周五圈层连接夜，以及不定期聚餐、创业交流和项目分享。",
+      "共创连接：社区围绕资源匹配、项目撮合与圈层运营，帮助入驻商家接触潜在客户与合作伙伴。"
+    ],
+    "guide": {
+      "title": "入驻洽谈指引",
+      "steps": [
+        "预约到店考察，实地看大庭院与门廊等活动区域",
+        "说明经营方向、合作形式与空间需求",
+        "与社区招商运营团队沟通空间点位与合作方案",
+        "确认合作内容后按约定办理入驻"
+      ],
+      "contact": "欢迎预约到店考察或联系社区招商运营团队洽谈具体合作方案与空间点位。"
+    }
+  }
+}
