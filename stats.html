@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>汉朵拉 · 扫码数据看板</title>
@@ -51,14 +52,13 @@ button,a.btn{flex:1;height:44px;border-radius:999px;border:1px solid #e5c17b;bac
 <script>
 (function(){
   var NS = 'handora-vientiane-v3-2026';
-  var BASE = 'https://abacus.jasoncameron.dev/get/' + NS + '/';
+  var BASE = 'https://abacus.jasoncameron.dev/info/' + NS + '/';
   var els = Array.prototype.slice.call(document.querySelectorAll('[data-k]'));
   var status = document.getElementById('status');
   function get(k){
     return fetch(BASE + k, { cache: 'no-store' }).then(function(r){
-      if(r.status === 404) return 0;            /* 还没人触发过 */
       if(!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json().then(function(j){ return Number(j.value) || 0; });
+      return r.json().then(function(j){ return j.exists === false ? 0 : (Number(j.value) || 0); });  /* 还没人触发过 = 0 */
     });
   }
   function load(){
