@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0f14">
+<link rel="icon" href="data:,">
+<title>汉朵拉 · 360 全景测试版</title>
+<style>
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--gold:#f2c46d;--gold2:#e5c17b;--ink:#0b0f14}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#090c10;color:#fff;
+ font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Helvetica Neue",Arial,sans-serif;
+ -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+#pano{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none}
+#pano canvas{display:block;width:100%;height:100%}
+#srcVideo{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1}
+#shadeTop{position:fixed;left:0;right:0;top:0;height:calc(130px + var(--sat));background:linear-gradient(to bottom,rgba(0,0,0,.62),rgba(0,0,0,0));pointer-events:none;z-index:5}
+#shadeBot{position:fixed;left:0;right:0;bottom:0;height:calc(190px + var(--sab));background:linear-gradient(to top,rgba(0,0,0,.66),rgba(0,0,0,0));pointer-events:none;z-index:5}
+#top{position:fixed;top:0;left:0;right:0;padding:calc(10px + var(--sat)) 12px 0;z-index:20;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#brandRow{display:flex;align-items:center;gap:8px}
+#back{pointer-events:auto;flex:none;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(10,14,20,.6);border:1px solid var(--gold2);color:#f3dcae}
+#brand{font-size:15px;font-weight:700;letter-spacing:.5px;text-shadow:0 1px 3px rgba(0,0,0,.7);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#brand small{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;border:1px solid var(--gold2);color:var(--gold)}
+.iconBtn{pointer-events:auto;flex:none;width:34px;height:34px;border-radius:50%;background:rgba(10,14,20,.6);border:1px solid rgba(255,255,255,.25);font-size:15px;display:flex;align-items:center;justify-content:center}
+.iconBtn.off{opacity:.55}
+#crumbs{pointer-events:auto;display:flex;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding:2px 0}
+#crumbs::-webkit-scrollbar{display:none}
+.crumb{flex:none;font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(10,14,20,.55);border:1px solid rgba(255,255,255,.22);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.crumb.cur{background:var(--gold);color:#1b1408;border-color:var(--gold);text-shadow:none}
+.crumbSep{flex:none;opacity:.75;font-size:13px}
+#tools{position:fixed;right:12px;top:calc(104px + var(--sat));z-index:20;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toolBtn{font-size:12px;font-weight:600;padding:7px 11px;border-radius:999px;background:rgba(10,14,20,.6);border:1px solid rgba(255,255,255,.25);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.toolBtn.on{background:var(--gold);color:#1b1408;border-color:var(--gold)}
+#hint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:15;pointer-events:none;padding:8px 14px;border-radius:999px;background:rgba(8,11,16,.55);font-size:13px;font-weight:600;opacity:0;transition:opacity .5s;text-align:center}
+#hint.on{opacity:1}
+#bottom{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 14px calc(16px + var(--sab));display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+#placeName{font-size:17px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+#placeName small{font-weight:500;font-size:12px;opacity:.85;margin-left:6px}
+#navRow{pointer-events:auto;display:flex;align-items:center;gap:10px;width:100%;max-width:460px;justify-content:center}
+.navBtn{height:46px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:600;background:rgba(9,12,16,.55);border:1px solid rgba(255,255,255,.3);min-width:88px}
+.navBtn[disabled]{opacity:.35}
+#goNext{flex:1;max-width:220px;height:52px;font-size:17px;font-weight:800;letter-spacing:1px;color:#1b1408;border:0;background:linear-gradient(180deg,#ffd98a,#e9b14f);box-shadow:0 8px 26px rgba(0,0,0,.5),0 0 0 5px rgba(242,196,109,.2)}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .45s ease;z-index:30}
+#fade.on{opacity:1}
+#start{position:fixed;inset:0;z-index:50;background:rgba(5,7,10,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;transition:opacity .4s}
+#start.hide{opacity:0;pointer-events:none}
+#startBg{position:absolute;inset:0;background:center/cover no-repeat;filter:blur(10px) brightness(.45);transform:scale(1.08);z-index:-1}
+#start h1{margin:0;font-size:26px;letter-spacing:2px;color:#f3dcae}
+#start p{margin:0;font-size:14px;line-height:1.7;opacity:.92;max-width:320px}
+#startBtn{min-width:230px;height:56px;border-radius:999px;font-size:19px;font-weight:800;letter-spacing:1px;color:#1b1408;background:linear-gradient(180deg,#ffd98a,#e9b14f);box-shadow:0 8px 26px rgba(0,0,0,.5),0 0 0 6px rgba(242,196,109,.22)}
+#start a{color:#f3dcae;font-size:13px}
+#loading{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:25;font-size:13px;padding:6px 12px;border-radius:999px;background:rgba(8,11,16,.6);display:none}
+#loading.on{display:block}
+#err{position:fixed;left:12px;right:12px;top:40%;z-index:60;padding:14px;border-radius:12px;background:rgba(60,10,10,.85);font-size:14px;display:none}
+</style>
+</head>
+<body>
+<div id="pano"></div>
+<video id="srcVideo" playsinline webkit-playsinline muted loop preload="auto" crossorigin="anonymous"></video>
+<div id="shadeTop"></div><div id="shadeBot"></div>
+
+<div id="top">
+  <div id="brandRow">
+    <button id="back">‹ 回到原漫游</button>
+    <div id="brand">汉朵拉<small>360 全景测试版</small></div>
+    <button class="iconBtn" id="btnBgm" aria-label="背景音乐">♪</button>
+  </div>
+  <div id="crumbs"></div>
+</div>
+
+<div id="tools">
+  <button class="toolBtn" id="btnPlay">❚❚ 暂停画面</button>
+  <button class="toolBtn" id="btnGyro" style="display:none">◎ 陀螺仪</button>
+  <button class="toolBtn" id="btnHd">HD 高清</button>
+  <button class="toolBtn" id="btnReset">⟲ 回正视角</button>
+</div>
+
+<div id="hint" class="on">单指拖动，360° 环顾四周</div>
+<div id="loading">加载中…</div>
+<div id="err"></div>
+
+<div id="bottom">
+  <div id="placeName"></div>
+  <div id="navRow">
+    <button class="navBtn" id="goPrev">‹ 上一点</button>
+    <button class="navBtn" id="goNext">往前走 ›</button>
+  </div>
+</div>
+
+<div id="fade"></div>
+<audio id="bgmAudio" src="assets/audio/handora_ambient.mp3?v=3" loop preload="auto" playsinline></audio>
+
+<div id="start">
+  <div id="startBg"></div>
+  <h1>汉朵拉</h1>
+  <p>360 全景测试版<br>从门外开始，手指拖动可以 360° 环顾，点「往前走」依次到前院、门廊、长白桌院子。</p>
+  <button id="startBtn">进入 360 全景 →</button>
+  <a href="./index.html">回到原来的漫游</a>
+</div>
+
+<script src="assets/360/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+var POINTS = [
+  { id:'outside',   name:'门外',       file:'p1_outside',   yaw:-30, note:'2 秒循环' },
+  { id:'frontyard', name:'前院',       file:'p2_frontyard', yaw:0, note:'' },
+  { id:'porch',     name:'门廊',       file:'p3_porch',     yaw:-90, note:'' },
+  { id:'longtable', name:'长白桌院子', file:'p4_longtable', yaw:-180, note:'' }
+];
+var qs = new URLSearchParams(location.search);
+var hd = qs.get('hd') === '1';
+var cur = 0, started = false;
+var $ = function(id){ return document.getElementById(id); };
+var errors = [];
+window.__pano = { errors: errors };
+
+function showErr(msg){ errors.push(String(msg)); var e = $('err'); e.style.display = 'block'; e.textContent = '出错了：' + msg; }
+
+// ---------- three.js ----------
+if(!window.THREE){ showErr('three.js 未加载'); return; }
+var renderer;
+try{ renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); }
+catch(e){ showErr('此浏览器不支持 WebGL'); return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+if('outputColorSpace' in renderer && THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+$('pano').appendChild(renderer.domElement);
+var scene = new THREE.Scene();
+var camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2000);
+var geo = new THREE.SphereGeometry(500, 72, 48);
+geo.scale(-1, 1, 1);
+var video = $('srcVideo');
+video.muted = true; video.defaultMuted = true; video.loop = true;
+video.setAttribute('muted', ''); video.setAttribute('playsinline', ''); video.setAttribute('webkit-playsinline', '');
+var vtex = new THREE.VideoTexture(video);
+if('colorSpace' in vtex && THREE.SRGBColorSpace) vtex.colorSpace = THREE.SRGBColorSpace;
+vtex.minFilter = THREE.LinearFilter; vtex.magFilter = THREE.LinearFilter; vtex.generateMipmaps = false;
+var material = new THREE.MeshBasicMaterial({ map: vtex });
+var sphere = new THREE.Mesh(geo, material);
+scene.add(sphere);
+var posterTex = null;
+
+function onResize(){
+  var w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  // 竖屏时保持水平视野不太窄
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', function(){ setTimeout(onResize, 250); });
+
+// ---------- 视角 ----------
+var lon = 0, lat = 0, targetLon = 0, targetLat = 0, fov = 75, targetFov = 75;
+var gyroOn = false;
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function applyCamera(){
+  lat = clamp(lat, -85, 85);
+  var phi = THREE.MathUtils.degToRad(90 - lat);
+  var theta = THREE.MathUtils.degToRad(lon);
+  var t = new THREE.Vector3(
+    500 * Math.sin(phi) * Math.cos(theta),
+    500 * Math.cos(phi),
+    500 * Math.sin(phi) * Math.sin(theta)
+  );
+  camera.lookAt(t);
+}
+function resetView(){ targetLon = lon = POINTS[cur].yaw; targetLat = lat = 0; targetFov = fov = 75; camera.fov = 75; camera.updateProjectionMatrix(); }
+
+// 拖动 / 双指缩放
+var pointers = {}, lastPinch = 0, dragging = false, moved = 0;
+var el = renderer.domElement;
+el.style.touchAction = 'none';
+el.addEventListener('pointerdown', function(e){
+  el.setPointerCapture && el.setPointerCapture(e.pointerId);
+  pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+  dragging = true; moved = 0; hideHintSoon(0);
+});
+el.addEventListener('pointermove', function(e){
+  var p = pointers[e.pointerId]; if(!p) return;
+  var ids = Object.keys(pointers);
+  var dx = e.clientX - p.x, dy = e.clientY - p.y;
+  if(ids.length === 1){
+    var k = camera.fov / Math.max(window.innerHeight, 1) * 1.0; // 像素→角度，跟手
+    targetLon -= dx * k;
+    targetLat += dy * k;
+    moved += Math.abs(dx) + Math.abs(dy);
+    if(gyroOn){ gyroOffsetLon -= dx * k; }
+  }
+  p.x = e.clientX; p.y = e.clientY;
+  if(ids.length === 2){
+    var a = pointers[ids[0]], b = pointers[ids[1]];
+    var d = Math.hypot(a.x - b.x, a.y - b.y);
+    if(lastPinch){ targetFov = clamp(targetFov * (lastPinch / d), 35, 100); }
+    lastPinch = d;
+  }
+});
+function endPointer(e){ delete pointers[e.pointerId]; if(Object.keys(pointers).length < 2) lastPinch = 0; if(!Object.keys(pointers).length) dragging = false; }
+el.addEventListener('pointerup', endPointer);
+el.addEventListener('pointercancel', endPointer);
+el.addEventListener('wheel', function(e){ e.preventDefault(); targetFov = clamp(targetFov + e.deltaY * 0.05, 35, 100); }, { passive: false });
+
+// ---------- 陀螺仪（可选） ----------
+var gyroOffsetLon = 0, deviceQuat = null;
+var zee = new THREE.Vector3(0, 0, 1), euler = new THREE.Euler(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
+function screenAngle(){ var a = (screen.orientation && screen.orientation.angle) || window.orientation || 0; return THREE.MathUtils.degToRad(a); }
+function onDeviceOrientation(e){
+  if(!gyroOn || e.alpha == null) return;
+  var alpha = THREE.MathUtils.degToRad(e.alpha), beta = THREE.MathUtils.degToRad(e.beta), gamma = THREE.MathUtils.degToRad(e.gamma);
+  euler.set(beta, alpha, -gamma, 'YXZ');
+  var q = new THREE.Quaternion().setFromEuler(euler);
+  q.multiply(q1); q.multiply(q0.setFromAxisAngle(zee, -screenAngle()));
+  deviceQuat = q;
+}
+function enableGyro(){
+  var start = function(){ gyroOn = true; gyroOffsetLon = 0; window.addEventListener('deviceorientation', onDeviceOrientation); $('btnGyro').classList.add('on'); };
+  if(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'){
+    DeviceOrientationEvent.requestPermission().then(function(s){ if(s === 'granted') start(); }).catch(function(){});
+  } else start();
+}
+function disableGyro(){ gyroOn = false; window.removeEventListener('deviceorientation', onDeviceOrientation); $('btnGyro').classList.remove('on'); targetLon = lon; targetLat = lat; }
+if(window.DeviceOrientationEvent && ('ontouchstart' in window || navigator.maxTouchPoints > 0)) $('btnGyro').style.display = '';
+$('btnGyro').addEventListener('click', function(){ gyroOn ? disableGyro() : enableGyro(); });
+
+// ---------- 渲染循环 ----------
+var frames = 0;
+function animate(){
+  requestAnimationFrame(animate);
+  if(gyroOn && deviceQuat){
+    var e = new THREE.Euler().setFromQuaternion(deviceQuat, 'YXZ');
+    lon = THREE.MathUtils.radToDeg(e.y) + gyroOffsetLon;
+    lat = THREE.MathUtils.radToDeg(e.x);
+    targetLon = lon; targetLat = lat;
+  } else {
+    lon += (targetLon - lon) * 0.18;
+    lat += (targetLat - lat) * 0.18;
+  }
+  if(Math.abs(targetFov - fov) > 0.01){ fov += (targetFov - fov) * 0.2; camera.fov = fov; camera.updateProjectionMatrix(); }
+  applyCamera();
+  renderer.render(scene, camera);
+  frames++;
+}
+animate();
+
+// ---------- 点位 ----------
+var crumbs = $('crumbs');
+POINTS.forEach(function(p, i){
+  if(i){ var s = document.createElement('span'); s.className = 'crumbSep'; s.textContent = '›'; crumbs.appendChild(s); }
+  var b = document.createElement('button'); b.className = 'crumb'; b.textContent = (i + 1) + ' ' + p.name; b.dataset.i = i;
+  b.addEventListener('click', function(){ goTo(i); });
+  crumbs.appendChild(b);
+});
+function srcFor(p){ return 'assets/360/' + p.file + (hd ? '_4k' : '_2k') + '.mp4'; }
+function updateUI(){
+  var p = POINTS[cur];
+  Array.prototype.forEach.call(crumbs.querySelectorAll('.crumb'), function(b){ b.classList.toggle('cur', +b.dataset.i === cur); });
+  $('placeName').innerHTML = '';
+  $('placeName').appendChild(document.createTextNode(p.name));
+  var sm = document.createElement('small'); sm.textContent = '第 ' + (cur + 1) + ' / ' + POINTS.length + ' 点 · 360° 可环顾'; $('placeName').appendChild(sm);
+  $('goPrev').disabled = cur === 0;
+  $('goNext').textContent = cur < POINTS.length - 1 ? '往前走 ›' : '回到门外 ↺';
+  window.__pano.current = cur; window.__pano.currentName = p.name;
+}
+var switching = false, userPaused = false;
+function loadPoint(i, keepView){
+  cur = i; var p = POINTS[cur];
+  $('loading').classList.add('on');
+  video.pause();
+  video.src = srcFor(p);
+  video.load();
+  var pr = video.play(); if(pr && pr.catch) pr.catch(function(){});
+  if(userPaused){ video.addEventListener('loadeddata', function h(){ video.removeEventListener('loadeddata', h); video.pause(); }); }
+  video.addEventListener('loadeddata', function h(){ video.removeEventListener('loadeddata', h); $('loading').classList.remove('on'); }, { once: true });
+  if(!keepView) resetView();
+  updateUI();
+}
+function goTo(i){
+  if(switching || i === cur || i < 0 || i >= POINTS.length) return;
+  switching = true;
+  $('fade').classList.add('on');
+  setTimeout(function(){
+    loadPoint(i, false);
+    setTimeout(function(){ $('fade').classList.remove('on'); switching = false; }, 350);
+  }, 450);
+}
+$('goNext').addEventListener('click', function(){ goTo(cur < POINTS.length - 1 ? cur + 1 : 0); });
+$('goPrev').addEventListener('click', function(){ goTo(cur - 1); });
+$('btnReset').addEventListener('click', resetView);
+$('btnPlay').addEventListener('click', function(){
+  if(video.paused){ userPaused = false; var pr = video.play(); if(pr && pr.catch) pr.catch(function(){}); $('btnPlay').textContent = '❚❚ 暂停画面'; }
+  else { userPaused = true; video.pause(); $('btnPlay').textContent = '▶ 播放画面'; }
+});
+$('btnHd').addEventListener('click', function(){
+  hd = !hd; $('btnHd').classList.toggle('on', hd); $('btnHd').textContent = hd ? 'HD 高清中' : 'HD 高清';
+  var t = video.currentTime; loadPoint(cur, true);
+  video.addEventListener('loadeddata', function h(){ video.removeEventListener('loadeddata', h); try{ video.currentTime = t; }catch(_){} });
+});
+$('btnHd').classList.toggle('on', hd); if(hd) $('btnHd').textContent = 'HD 高清中';
+video.addEventListener('error', function(){ $('loading').classList.remove('on'); showErr('视频加载失败 ' + (video.currentSrc || '')); });
+
+// ---------- 背景音乐《Just Keep Walking》 ----------
+var bgm = $('bgmAudio'), bgmMuted = false;
+try{ bgmMuted = localStorage.getItem('handora_bgm_muted') === '1'; }catch(_){}
+function refreshBgm(){ $('btnBgm').classList.toggle('off', bgmMuted || bgm.paused); }
+function playBgm(){ if(bgmMuted) { refreshBgm(); return; } bgm.volume = 0.6; var p = bgm.play(); if(p && p.catch) p.catch(function(){}); setTimeout(refreshBgm, 200); }
+$('btnBgm').addEventListener('click', function(){
+  bgmMuted = !bgmMuted; try{ localStorage.setItem('handora_bgm_muted', bgmMuted ? '1' : '0'); }catch(_){}
+  if(bgmMuted) bgm.pause(); else playBgm(); refreshBgm();
+});
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden'){ bgm.pause(); } else if(started){ playBgm(); if(!userPaused){ var p = video.play(); if(p && p.catch) p.catch(function(){}); } } });
+$('back').addEventListener('click', function(){ location.href = './index.html'; });
+
+// ---------- 提示 ----------
+var hintTimer = null;
+function hideHintSoon(ms){ clearTimeout(hintTimer); hintTimer = setTimeout(function(){ $('hint').classList.remove('on'); }, ms); }
+
+// ---------- 开始 ----------
+$('startBg').style.backgroundImage = 'url(assets/360/p1_outside_poster.jpg)';
+// 先用封面图贴球，避免开始前黑屏
+new THREE.TextureLoader().load('assets/360/p1_outside_poster.jpg', function(t){
+  if('colorSpace' in t && THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
+  posterTex = t; if(video.readyState < 2) material.map = t;
+});
+video.addEventListener('playing', function(){ if(material.map !== vtex) material.map = vtex; });
+video.addEventListener('loadeddata', function(){ if(material.map !== vtex) material.map = vtex; });
+loadPoint(0, false);
+$('startBtn').addEventListener('click', function(){
+  started = true;
+  var p = video.play(); if(p && p.catch) p.catch(function(){});
+  playBgm();
+  $('start').classList.add('hide');
+  hideHintSoon(4000);
+});
+refreshBgm();
+
+// 调试接口（自测用）
+window.__pano.getState = function(){
+  return { cur: cur, name: POINTS[cur].name, lon: lon, lat: lat, fov: camera.fov, paused: video.paused, t: video.currentTime,
+           videoW: video.videoWidth, videoH: video.videoHeight, readyState: video.readyState, src: video.currentSrc, frames: frames,
+           mapIsVideo: material.map === vtex, hd: hd, gyroOn: gyroOn, errors: errors.slice() };
+};
+window.__pano.snapshot = function(){ renderer.render(scene, camera); return renderer.domElement.toDataURL('image/jpeg', 0.8); };
+window.__pano.setView = function(l, a){ targetLon = lon = l; targetLat = lat = a; };
+})();
+</script>
+</body>
+</html>
